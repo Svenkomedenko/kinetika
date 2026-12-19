@@ -1,39 +1,21 @@
-# Unity
-/[Ll]ibrary/
-/[Tt]emp/
-/[Oo]bj/
-/[Bb]uild/
-/[Bb]uilds/
-/[Ll]ogs/
-/[Uu]ser[Ss]ettings/
-/[Mm]emoryCaptures/
-/[Rr]ecordings/
-*.csproj
-*.unityproj
-*.sln
-*.suo
-*.user
-*.pidb
-*.booproj
-*.svd
-*.pdb
-*.mdb
-*.opendb
-*.VC.db
+# Godot
+.godot/
+/android/
+/build/
+*.translation
+export_credentials.cfg
+*.tmp
+# Build outputs
 *.apk
 *.aab
-*.unitypackage
-crashlytics-buildconfig.json
-sysinfo.txt
-.vs/
-.idea/
-.vscode/
-.gradle/
-# Secrets
+*.idsig
+# Secrets: keys and keystores are passed through the environment, never committed
 .env
 .env.*
 *.keystore
-# Tool caches
+*.jks
+# Editors and tools
+.vscode/
+.idea/
 __pycache__/
 node_modules/
-Tools/**/.cache/

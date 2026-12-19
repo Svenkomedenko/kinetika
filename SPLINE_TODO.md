@@ -2,7 +2,7 @@
 
 Ovaj dokument točno opisuje sve što nastaje u Splineu: hub, sandbox mapu, arenu, građevne blokove za spawn izbornik i UI kit (izbornik na zapešću, 3D paneli, gumbi, hologrami).
 
-**Tko radi što:** Spline MCP je spojen, pa nakon Vaše potvrde scene gradim izravno u Splineu prema ovom dokumentu. Jedini ručni korak je **izvoz GLB-a** (Export → 3D Files → GLB), jer MCP ne može preuzimati datoteke. Izvezene datoteke spremite u `Assets/_Project/Spline/` pod nazivima iz tablice 1. Do tada Unity koristi placeholder geometriju s istim nazivima objekata (označenu `TODO`).
+**Tko radi što:** Spline MCP je spojen, pa nakon Vaše potvrde scene gradim izravno u Splineu prema ovom dokumentu. Jedini ručni korak je **izvoz GLB-a** (Export → 3D Files → GLB), jer MCP ne može preuzimati datoteke. Izvezene datoteke spremite u `spline/` pod nazivima iz tablice 1. Do tada igra koristi placeholder geometriju s istim nazivima objekata (označenu `TODO`).
 
 ---
 
@@ -35,8 +35,8 @@ Ovaj dokument točno opisuje sve što nastaje u Splineu: hub, sandbox mapu, aren
 | `mat_teal_emissive` | #19E3D0 (emisija) | svjetlosne trake, hologrami, aktivni UI |
 | `mat_rubber` | #1C1C1E | gumene podloge, ručke |
 
-- **Tekst:** natpise ne modelirati kao 3D tekst. Tekst crta Unity (TextMeshPro) na mjestu praznih objekata `ui_label_*`.
-- **Rasvjeta:** svjetla iz Splinea se ne izvoze; rasvjeta se bake-a u Unityju. Svjetlosne trake modelirati kao geometriju s `mat_teal_emissive`.
+- **Tekst:** natpise ne modelirati kao 3D tekst. Tekst crta Godot (Label3D) na mjestu praznih objekata `ui_label_*`.
+- **Rasvjeta:** svjetla iz Splinea se ne izvoze; rasvjeta se bake-a u Godotu (LightmapGI). Svjetlosne trake modelirati kao geometriju s `mat_teal_emissive`.
 
 ---
 
@@ -45,7 +45,7 @@ Ovaj dokument točno opisuje sve što nastaje u Splineu: hub, sandbox mapu, aren
 Format: `<prefiks>[_<prefiks>...]_<područje>_<opis>_<nn>`, samo mala slova, znamenke i podvlake (`snake_case`), `nn` je dvoznamenkasti redni broj.
 Prefiksi se mogu ulančati na početku naziva, npr. `col_nav_floor_main_01` = kolajder + površina za NavMesh.
 
-| Prefiks | Značenje u Unityju | Primjer |
+| Prefiks | Značenje u igri | Primjer |
 |---|---|---|
 | `col_` | statički kolajder: `col_box_` → BoxCollider, inače ne-konveksni MeshCollider | `col_wall_north_01`, `col_box_crate_stack_02` |
 | `cover_` | točka zaklona za AI. Varijante `cover_low_` (≈1 m, čučanj) i `cover_high_` (≈2 m, stajanje). Lokalna os +Z objekta pokazuje **od** zaklona prema strani na kojoj se AI skriva | `cover_low_arena_c3_01` |
@@ -99,7 +99,7 @@ Otvoreni prostor 120 × 120 m, ograđen zidom. Središnja ploča za gradnju i zo
 
 | Objekt | Dimenzije (Š×V×D, m) | Napomena |
 |---|---|---|
-| `col_nav_ground_sandbox_01` | 120 × 0,5 × 120 | podijeljen na 4 kvadranta (zbog occlusion cullinga), `mat_gunmetal` s mrežom 1 m (geometrijske trake ili tekstura iz Unityja) |
+| `col_nav_ground_sandbox_01` | 120 × 0,5 × 120 | podijeljen na 4 kvadranta (zbog occlusion cullinga), `mat_gunmetal` s mrežom 1 m (geometrijske trake ili tekstura iz Godota) |
 | `col_wall_boundary_n_01` … `_w_01` (4) | 120 × 4 × 1 | `mat_graphite`, gornji rub `mat_orange` |
 | `col_nav_pad_build_01` | 40 × 0,1 × 40 | središnja ploča `mat_offwhite`, oznake na 5 m |
 | `spawn_player_sandbox_01` | — | rub ploče, (0, 0, −22) |
@@ -177,7 +177,7 @@ Svaki blok je zaseban objekt s prefiksom `grab_` i ishodištem u središtu donje
 
 ## 8. UI kit (`Kinetika_UI` → `ui_kit.glb`)
 
-Svi elementi su ravni, tanki (debljina 5–10 mm) i malih dimenzija jer se prikazuju na zapešću i uz ruke. Aktivna stanja (svjetlija emisija, pomak gumba) radi Unity; Spline isporučuje samo geometriju.
+Svi elementi su ravni, tanki (debljina 5–10 mm) i malih dimenzija jer se prikazuju na zapešću i uz ruke. Aktivna stanja (svjetlija emisija, pomak gumba) radi Godot; Spline isporučuje samo geometriju.
 
 ### 8.1 Izbornik na zapešću
 
@@ -187,11 +187,11 @@ Svi elementi su ravni, tanki (debljina 5–10 mm) i malih dimenzija jer se prika
 | `ui_panel_wrist_content_01` | 22 × 11 × 0,5 | podloga za mrežu sadržaja (3 × 3 polja) |
 | `ui_tab_props_01`, `ui_tab_blocks_01`, `ui_tab_weapons_01`, `ui_tab_enemies_01`, `ui_tab_vehicles_01`, `ui_tab_tools_01` | 3,4 × 2,2 × 0,8 | kartice kategorija u retku iznad sadržaja |
 | `ui_icon_props_01` … `ui_icon_tools_01` (6) | 1,6 × 1,6 × 0,3 | jednostavne ikone na karticama (kutija, kocka, nišan, glava robota, kotač, ključ) |
-| `ui_button_slot_01` | 6,5 × 3,2 × 0,8 | jedno polje mreže (Unity ga instancira 9×) |
+| `ui_button_slot_01` | 6,5 × 3,2 × 0,8 | jedno polje mreže (Godot ga instancira 9×) |
 | `ui_button_undo_01`, `ui_button_clear_all_01`, `ui_button_page_prev_01`, `ui_button_page_next_01` | 4 × 2 × 0,8 | donji red; `clear_all` s `mat_orange` rubom |
 | `ui_icon_undo_01`, `ui_icon_clear_01`, `ui_icon_arrow_01` | 1,4 × 1,4 × 0,3 | ikone za gumbe |
 | `ui_holo_preview_pedestal_01` | promjer 10 × 1 | postolje za hologramski pregled prije stvaranja |
-| `ui_label_wrist_title_01`, `ui_label_slot_01` | prazni objekti | tekst crta Unity |
+| `ui_label_wrist_title_01`, `ui_label_slot_01` | prazni objekti | tekst crta Godot |
 
 ### 8.2 Hologrami tool guna (prikazuju se iznad zaslona alata)
 
@@ -212,7 +212,7 @@ Svi elementi su ravni, tanki (debljina 5–10 mm) i malih dimenzija jer se prika
 
 | Objekt | Dimenzije (cm) | Napomena |
 |---|---|---|
-| `ui_panel_ammo_counter_01` | 3 × 1,5 × 0,4 | brojač metaka na oružju (broj crta Unity) |
+| `ui_panel_ammo_counter_01` | 3 × 1,5 × 0,4 | brojač metaka na oružju (broj crta Godot) |
 | `ui_panel_player_status_01` | 8 × 3 × 0,5 | zdravlje igrača na unutarnjoj strani zapešća |
 | `ui_panel_settings_01` | 40 × 30 × 1 | postavke udobnosti (okret, vinjeta, visina, dominantna ruka) |
 | `ui_slider_track_01` | 20 × 1 × 0,4 | staza klizača |
@@ -229,4 +229,4 @@ Svi elementi su ravni, tanki (debljina 5–10 mm) i malih dimenzija jer se prika
 - [ ] Proračun trokuta i broj materijala iz tablice 1 poštivan (Spline Performance panel).
 - [ ] Nema skrivenih ili dupliciranih objekata koji nisu potrebni.
 - [ ] Izvoz kao GLB, bez kamera i svjetala, s primijenjenim transformacijama.
-- [ ] Datoteke spremljene u `Assets/_Project/Spline/` pod nazivima `hub.glb`, `sandbox.glb`, `arena.glb`, `blocks.glb`, `ui_kit.glb`.
+- [ ] Datoteke spremljene u `spline/` pod nazivima `hub.glb`, `sandbox.glb`, `arena.glb`, `blocks.glb`, `ui_kit.glb`.

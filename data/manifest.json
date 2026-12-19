@@ -1,0 +1,2066 @@
+{
+  "manifest_version": 2,
+  "project": "Kinetika (working title)",
+  "generator": {
+    "provider": "Mint (Mint MCP connector)",
+    "decision": "2026-12-19: Mint replaces Meshy for all 3D models (Spline stays for environment and UI).",
+    "workflows": {
+      "asset_pack": "start_asset_pack_generation: 2-25 items with one shared style_guide -> coherent style per batch. Default for static assets.",
+      "modeler": "start_modeler_generation (quality_tier low = 2,000 credits): single static GLB. Used to regenerate one rejected item from a pack.",
+      "character": "start_model_generation with riggable_character {pose: t_pose, hands: empty} -> animate_generated_model with exact action IDs (max 10 per request)."
+    },
+    "post_processing": "optimize_generated_model / retopologize_generated_model where a result exceeds target_triangles; final triangle check on the downloaded GLB; decimation in Tools/asset-tools only as a last resort.",
+    "download": "get_asset_artifact_manifest / get_model_animation_artifact_manifest -> durable download URLs (cdn.mint.gg) -> models/<category>/",
+    "auth": "OAuth through the Mint MCP connector. No API key in the project, in environment variables or in git.",
+    "credits_rule": "No generation starts without the user's confirmation of the batch and its credit estimate."
+  },
+  "conventions": {
+    "units": "metres",
+    "axes": "glTF/Godot: +Y up, model front +Z (Godot Vector3.MODEL_FRONT; nodes and cameras look along -Z). dimensions_m = [x width, y height, z length]. Weapons and tools point their muzzle along +Z.",
+    "output_path": "models/<category>/<id>.<format>",
+    "prompt_composition": "Asset packs: style.prompt_suffix is sent as the pack style_guide and asset.prompt as the item prompt. Modeler and character requests: final_prompt = asset.prompt + ' ' + style.prompt_suffix.",
+    "milestone": "The milestone in which the asset is first needed. Generation runs per batch (see generation_batches), so credits are spent in stages.",
+    "animation_ids": "action_id values are exact IDs from the Mint animation catalog (Meshy catalog provider), checked on 2026-12-19 with list_model_animation_options / list_model_animation_sets."
+  },
+  "style": {
+    "id": "kinetika_lowpoly_scifi",
+    "prompt_suffix": "Low-poly sci-fi game asset, clean hard-surface shapes, bevelled edges, flat facets, PBR materials, graphite grey and off-white panels, safety-orange accents, small teal emissive strips, light wear, no text, no logos, single object.",
+    "texture_prompt": "PBR, matte graphite grey and off-white painted metal and polymer, safety-orange accents, small teal emissive details, subtle edge wear, no text, no logos",
+    "palette": {
+      "graphite": "#2B2F36",
+      "gunmetal": "#5A6270",
+      "off_white": "#E6E4DD",
+      "safety_orange": "#FF7A1A",
+      "teal_emissive": "#19E3D0",
+      "rubber_black": "#1C1C1E",
+      "muted_wood": "#A07850"
+    },
+    "view_guide": "Single object, centred, neutral grey background, three-quarter front view, whole object visible, no props, no ground clutter."
+  },
+  "defaults": {
+    "workflow": "asset_pack",
+    "quality_tier": "low",
+    "format": "glb",
+    "rig": null,
+    "animations": [],
+    "lod": false,
+    "import": {
+      "rotation_fix_deg": [
+        0,
+        0,
+        0
+      ],
+      "scale_to_dimensions": true
+    }
+  },
+  "physics_materials": {
+    "metal": {
+      "dynamic_friction": 0.4,
+      "static_friction": 0.5,
+      "bounciness": 0.05,
+      "impact_sound": "metal",
+      "impact_vfx": "sparks"
+    },
+    "wood": {
+      "dynamic_friction": 0.5,
+      "static_friction": 0.6,
+      "bounciness": 0.1,
+      "impact_sound": "wood",
+      "impact_vfx": "splinters"
+    },
+    "plastic": {
+      "dynamic_friction": 0.35,
+      "static_friction": 0.45,
+      "bounciness": 0.25,
+      "impact_sound": "plastic",
+      "impact_vfx": "chips"
+    },
+    "rubber": {
+      "dynamic_friction": 0.9,
+      "static_friction": 1.0,
+      "bounciness": 0.6,
+      "impact_sound": "rubber",
+      "impact_vfx": "dust"
+    },
+    "concrete": {
+      "dynamic_friction": 0.7,
+      "static_friction": 0.8,
+      "bounciness": 0.02,
+      "impact_sound": "concrete",
+      "impact_vfx": "dust"
+    }
+  },
+  "generation_batches": {
+    "B1_M3_props": {
+      "milestone": "M3",
+      "asset_pack_type": "game_asset_pack",
+      "prompt": "Sandbox physics props for a low-poly sci-fi VR game: crates, barrels, planks, tyres, tools, girders and site equipment.",
+      "assets": [
+        "prop_crate_metal_small",
+        "prop_crate_cargo_large",
+        "prop_crate_wood_supply",
+        "prop_barrel_steel",
+        "prop_barrel_coolant",
+        "prop_plank_wood",
+        "prop_panel_metal",
+        "prop_tyre",
+        "prop_wheel",
+        "prop_ladder",
+        "prop_cone",
+        "prop_ball",
+        "prop_hammer",
+        "prop_wrench",
+        "prop_girder_long",
+        "prop_girder_truss",
+        "prop_pipe",
+        "prop_concrete_block",
+        "prop_toolbox",
+        "prop_jerrycan",
+        "prop_pallet",
+        "prop_bucket",
+        "prop_work_light"
+      ],
+      "workflow": "asset_pack"
+    },
+    "B2_M3_player_hands": {
+      "milestone": "M3",
+      "asset_pack_type": "game_asset_pack",
+      "prompt": "Segmented robotic hand parts for a VR player avatar.",
+      "assets": [
+        "player_hand_palm",
+        "player_finger_segment"
+      ],
+      "workflow": "asset_pack"
+    },
+    "B3_M6_tools_vehicles": {
+      "milestone": "M6",
+      "asset_pack_type": "game_asset_pack",
+      "prompt": "Sci-fi building tools (tool gun, gravity gun), tool-placed objects and two simple vehicles.",
+      "assets": [
+        "veh_buggy_frame",
+        "veh_hand_cart",
+        "tool_toolgun_body",
+        "tool_physgun_body",
+        "tool_physgun_prong",
+        "tool_thruster",
+        "tool_balloon"
+      ],
+      "workflow": "asset_pack"
+    },
+    "B4_M7_pistol_gear": {
+      "milestone": "M7",
+      "asset_pack_type": "game_asset_pack",
+      "prompt": "A compact sci-fi pistol split into separate mechanical parts, its ammunition, and belt-worn holsters and pouches.",
+      "assets": [
+        "wpn_pistol_frame",
+        "wpn_pistol_slide",
+        "wpn_pistol_magazine",
+        "wpn_trigger_generic",
+        "ammo_round_small",
+        "ammo_casing_small",
+        "gear_belt",
+        "gear_ammo_pouch",
+        "gear_holster_pistol",
+        "gear_holster_back"
+      ],
+      "workflow": "asset_pack"
+    },
+    "B5_M8_weapons": {
+      "milestone": "M8",
+      "asset_pack_type": "game_asset_pack",
+      "prompt": "A sci-fi SMG, pump shotgun and assault rifle, each split into separate mechanical parts, plus their ammunition and a shell holder.",
+      "assets": [
+        "wpn_smg_receiver",
+        "wpn_smg_charging_handle",
+        "wpn_smg_magazine",
+        "wpn_shotgun_receiver",
+        "wpn_shotgun_pump",
+        "wpn_rifle_receiver",
+        "wpn_rifle_charging_handle",
+        "wpn_rifle_magazine",
+        "ammo_round_rifle",
+        "ammo_casing_rifle",
+        "ammo_shell_shotgun",
+        "gear_shell_holder"
+      ],
+      "workflow": "asset_pack"
+    },
+    "B6_M11_armour_drone": {
+      "milestone": "M11",
+      "asset_pack_type": "industrial_asset_pack",
+      "prompt": "Detachable armour plates for a heavy robot, a quadcopter combat drone with a separate rotor, and an ammo crate.",
+      "assets": [
+        "prop_ammo_crate",
+        "enemy_heavy_armor_chest",
+        "enemy_heavy_armor_shoulder",
+        "enemy_heavy_armor_helmet",
+        "enemy_heavy_armor_shin",
+        "enemy_drone_body",
+        "enemy_drone_rotor"
+      ],
+      "workflow": "asset_pack"
+    },
+    "C1_M9_mannequin": {
+      "milestone": "M9",
+      "workflow": "character",
+      "assets": [
+        "enemy_training_mannequin"
+      ]
+    },
+    "C2_M10_combat_robot": {
+      "milestone": "M10",
+      "workflow": "character",
+      "assets": [
+        "enemy_combat_robot"
+      ]
+    },
+    "C3_M11_heavy_robot": {
+      "milestone": "M11",
+      "workflow": "character",
+      "assets": [
+        "enemy_heavy_robot"
+      ]
+    }
+  },
+  "assets": [
+    {
+      "id": "prop_crate_metal_small",
+      "category": "Props",
+      "name": "Small Metal Crate",
+      "milestone": "M3",
+      "prompt": "A small rugged metal storage crate, cube shaped, reinforced corners, recessed side handles, latched lid.",
+      "target_triangles": 2000,
+      "dimensions_m": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "physics": {
+        "mass_kg": 12,
+        "material": "metal",
+        "collider": "box"
+      },
+      "grab": {
+        "mode": "surface",
+        "points": [
+          "handle_left",
+          "handle_right"
+        ]
+      },
+      "spawn_menu": "props",
+      "batch": "B1_M3_props"
+    },
+    {
+      "id": "prop_crate_cargo_large",
+      "category": "Props",
+      "name": "Large Cargo Crate",
+      "milestone": "M3",
+      "prompt": "A large sci-fi cargo crate, rectangular, ribbed steel sides, corner bumpers, forklift slots at the bottom.",
+      "target_triangles": 3000,
+      "dimensions_m": [
+        1.0,
+        1.0,
+        1.2
+      ],
+      "physics": {
+        "mass_kg": 80,
+        "material": "metal",
+        "collider": "box"
+      },
+      "grab": {
+        "mode": "surface",
+        "two_handed": true
+      },
+      "spawn_menu": "props",
+      "batch": "B1_M3_props"
+    },
+    {
+      "id": "prop_crate_wood_supply",
+      "category": "Props",
+      "name": "Wooden Supply Crate",
+      "milestone": "M3",
+      "prompt": "A wooden supply crate made of planks with metal corner brackets and a sliding lid.",
+      "target_triangles": 2000,
+      "dimensions_m": [
+        0.5,
+        0.5,
+        0.7
+      ],
+      "physics": {
+        "mass_kg": 15,
+        "material": "wood",
+        "collider": "box"
+      },
+      "grab": {
+        "mode": "surface"
+      },
+      "spawn_menu": "props",
+      "batch": "B1_M3_props"
+    },
+    {
+      "id": "prop_barrel_steel",
+      "category": "Props",
+      "name": "Steel Barrel",
+      "milestone": "M3",
+      "prompt": "A cylindrical steel drum barrel with two rolling ribs and a sealed lid with a screw cap.",
+      "target_triangles": 1800,
+      "dimensions_m": [
+        0.58,
+        0.9,
+        0.58
+      ],
+      "physics": {
+        "mass_kg": 25,
+        "material": "metal",
+        "collider": "convex"
+      },
+      "grab": {
+        "mode": "surface",
+        "two_handed": true
+      },
+      "spawn_menu": "props",
+      "batch": "B1_M3_props"
+    },
+    {
+      "id": "prop_barrel_coolant",
+      "category": "Props",
+      "name": "Coolant Barrel",
+      "milestone": "M3",
+      "prompt": "A plastic coolant barrel, rounded cylinder, moulded carry handles on top, a vertical teal level window.",
+      "target_triangles": 1500,
+      "dimensions_m": [
+        0.5,
+        0.8,
+        0.5
+      ],
+      "physics": {
+        "mass_kg": 10,
+        "material": "plastic",
+        "collider": "convex"
+      },
+      "grab": {
+        "mode": "surface",
+        "points": [
+          "handle_top"
+        ]
+      },
+      "spawn_menu": "props",
+      "batch": "B1_M3_props"
+    },
+    {
+      "id": "prop_plank_wood",
+      "category": "Props",
+      "name": "Wooden Plank",
+      "milestone": "M3",
+      "prompt": "A long rectangular wooden plank, two metres long, slightly worn edges, simple wood grain.",
+      "target_triangles": 300,
+      "dimensions_m": [
+        0.25,
+        0.04,
+        2.0
+      ],
+      "physics": {
+        "mass_kg": 6,
+        "material": "wood",
+        "collider": "box"
+      },
+      "grab": {
+        "mode": "surface"
+      },
+      "spawn_menu": "props",
+      "batch": "B1_M3_props"
+    },
+    {
+      "id": "prop_panel_metal",
+      "category": "Props",
+      "name": "Metal Floor Panel",
+      "milestone": "M3",
+      "prompt": "A flat square metal floor panel with a diamond tread pattern and bolted edges.",
+      "target_triangles": 400,
+      "dimensions_m": [
+        1.0,
+        0.03,
+        1.0
+      ],
+      "physics": {
+        "mass_kg": 15,
+        "material": "metal",
+        "collider": "box"
+      },
+      "grab": {
+        "mode": "surface"
+      },
+      "spawn_menu": "props",
+      "batch": "B1_M3_props"
+    },
+    {
+      "id": "prop_tyre",
+      "category": "Props",
+      "name": "Off-road Tyre",
+      "milestone": "M3",
+      "prompt": "A chunky rubber off-road tyre without a rim, deep block tread, standing upright.",
+      "target_triangles": 2500,
+      "dimensions_m": [
+        0.3,
+        0.75,
+        0.75
+      ],
+      "physics": {
+        "mass_kg": 12,
+        "material": "rubber",
+        "collider": "convex"
+      },
+      "grab": {
+        "mode": "surface"
+      },
+      "spawn_menu": "props",
+      "batch": "B1_M3_props"
+    },
+    {
+      "id": "prop_wheel",
+      "category": "Props",
+      "name": "Vehicle Wheel",
+      "milestone": "M3",
+      "prompt": "A complete vehicle wheel: rubber tyre on a six-spoke metal rim with an orange hub cap, standing upright.",
+      "target_triangles": 3000,
+      "dimensions_m": [
+        0.28,
+        0.7,
+        0.7
+      ],
+      "physics": {
+        "mass_kg": 18,
+        "material": "rubber",
+        "collider": "convex"
+      },
+      "grab": {
+        "mode": "surface"
+      },
+      "spawn_menu": "vehicles",
+      "notes": "Also used as the wheel of veh_buggy_frame (attached with a hinge joint or WheelCollider).",
+      "batch": "B1_M3_props"
+    },
+    {
+      "id": "prop_ladder",
+      "category": "Props",
+      "name": "Aluminium Ladder",
+      "milestone": "M3",
+      "prompt": "A straight aluminium ladder with two side rails, nine round rungs and rubber feet.",
+      "target_triangles": 1200,
+      "dimensions_m": [
+        0.45,
+        3.0,
+        0.08
+      ],
+      "physics": {
+        "mass_kg": 7,
+        "material": "metal",
+        "collider": "compound_boxes"
+      },
+      "grab": {
+        "mode": "surface",
+        "climbable": true
+      },
+      "spawn_menu": "props",
+      "batch": "B1_M3_props"
+    },
+    {
+      "id": "prop_cone",
+      "category": "Props",
+      "name": "Traffic Cone",
+      "milestone": "M3",
+      "prompt": "A traffic cone with a square base, safety orange with two white reflective bands.",
+      "target_triangles": 600,
+      "dimensions_m": [
+        0.35,
+        0.7,
+        0.35
+      ],
+      "physics": {
+        "mass_kg": 1.5,
+        "material": "rubber",
+        "collider": "convex"
+      },
+      "grab": {
+        "mode": "surface"
+      },
+      "spawn_menu": "props",
+      "batch": "B1_M3_props"
+    },
+    {
+      "id": "prop_ball",
+      "category": "Props",
+      "name": "Rubber Ball",
+      "milestone": "M3",
+      "prompt": "A sports ball with hexagonal panels and a rubbery surface.",
+      "target_triangles": 800,
+      "dimensions_m": [
+        0.25,
+        0.25,
+        0.25
+      ],
+      "physics": {
+        "mass_kg": 0.45,
+        "material": "rubber",
+        "collider": "sphere"
+      },
+      "grab": {
+        "mode": "surface"
+      },
+      "spawn_menu": "props",
+      "batch": "B1_M3_props"
+    },
+    {
+      "id": "prop_hammer",
+      "category": "Props",
+      "name": "Sledgehammer",
+      "milestone": "M3",
+      "prompt": "A sledgehammer with a heavy rectangular steel head and a long handle with a rubber grip.",
+      "target_triangles": 900,
+      "dimensions_m": [
+        0.25,
+        0.9,
+        0.08
+      ],
+      "physics": {
+        "mass_kg": 5,
+        "material": "metal",
+        "collider": "compound_boxes"
+      },
+      "grab": {
+        "mode": "points",
+        "points": [
+          "handle_lower",
+          "handle_upper"
+        ],
+        "two_handed": true
+      },
+      "melee": true,
+      "spawn_menu": "props",
+      "batch": "B1_M3_props"
+    },
+    {
+      "id": "prop_wrench",
+      "category": "Props",
+      "name": "Large Wrench",
+      "milestone": "M3",
+      "prompt": "A large heavy adjustable wrench with a textured handle.",
+      "target_triangles": 700,
+      "dimensions_m": [
+        0.12,
+        0.05,
+        0.45
+      ],
+      "physics": {
+        "mass_kg": 1.2,
+        "material": "metal",
+        "collider": "compound_boxes"
+      },
+      "grab": {
+        "mode": "points",
+        "points": [
+          "handle"
+        ]
+      },
+      "melee": true,
+      "spawn_menu": "props",
+      "batch": "B1_M3_props"
+    },
+    {
+      "id": "prop_girder_long",
+      "category": "Props",
+      "name": "Steel I-beam",
+      "milestone": "M3",
+      "prompt": "A long steel I-beam girder, three metres long, with bolt holes at both ends.",
+      "target_triangles": 500,
+      "dimensions_m": [
+        0.15,
+        0.3,
+        3.0
+      ],
+      "physics": {
+        "mass_kg": 90,
+        "material": "metal",
+        "collider": "compound_boxes"
+      },
+      "grab": {
+        "mode": "surface",
+        "two_handed": true
+      },
+      "spawn_menu": "props",
+      "batch": "B1_M3_props"
+    },
+    {
+      "id": "prop_girder_truss",
+      "category": "Props",
+      "name": "Truss Segment",
+      "milestone": "M3",
+      "prompt": "A square lattice truss segment made of welded steel tubes, two metres long.",
+      "target_triangles": 2500,
+      "dimensions_m": [
+        0.3,
+        0.3,
+        2.0
+      ],
+      "physics": {
+        "mass_kg": 25,
+        "material": "metal",
+        "collider": "box"
+      },
+      "grab": {
+        "mode": "surface",
+        "climbable": true
+      },
+      "spawn_menu": "props",
+      "batch": "B1_M3_props"
+    },
+    {
+      "id": "prop_pipe",
+      "category": "Props",
+      "name": "Industrial Pipe",
+      "milestone": "M3",
+      "prompt": "A thick industrial pipe segment with bolted flanges at both ends.",
+      "target_triangles": 800,
+      "dimensions_m": [
+        0.25,
+        0.25,
+        1.5
+      ],
+      "physics": {
+        "mass_kg": 20,
+        "material": "metal",
+        "collider": "capsule"
+      },
+      "grab": {
+        "mode": "surface"
+      },
+      "spawn_menu": "props",
+      "batch": "B1_M3_props"
+    },
+    {
+      "id": "prop_concrete_block",
+      "category": "Props",
+      "name": "Concrete Block",
+      "milestone": "M3",
+      "prompt": "A hollow concrete building block with two square holes.",
+      "target_triangles": 300,
+      "dimensions_m": [
+        0.4,
+        0.2,
+        0.2
+      ],
+      "physics": {
+        "mass_kg": 15,
+        "material": "concrete",
+        "collider": "box"
+      },
+      "grab": {
+        "mode": "surface"
+      },
+      "spawn_menu": "props",
+      "batch": "B1_M3_props"
+    },
+    {
+      "id": "prop_toolbox",
+      "category": "Props",
+      "name": "Toolbox",
+      "milestone": "M3",
+      "prompt": "A metal toolbox with a folding top handle and two front latches.",
+      "target_triangles": 1200,
+      "dimensions_m": [
+        0.5,
+        0.25,
+        0.22
+      ],
+      "physics": {
+        "mass_kg": 6,
+        "material": "metal",
+        "collider": "box"
+      },
+      "grab": {
+        "mode": "points",
+        "points": [
+          "handle_top"
+        ]
+      },
+      "spawn_menu": "props",
+      "batch": "B1_M3_props"
+    },
+    {
+      "id": "prop_jerrycan",
+      "category": "Props",
+      "name": "Fuel Canister",
+      "milestone": "M3",
+      "prompt": "A fuel jerrycan with three top handles and a capped spout.",
+      "target_triangles": 1200,
+      "dimensions_m": [
+        0.17,
+        0.47,
+        0.35
+      ],
+      "physics": {
+        "mass_kg": 4,
+        "material": "plastic",
+        "collider": "box"
+      },
+      "grab": {
+        "mode": "points",
+        "points": [
+          "handle_top"
+        ]
+      },
+      "spawn_menu": "props",
+      "batch": "B1_M3_props"
+    },
+    {
+      "id": "prop_pallet",
+      "category": "Props",
+      "name": "Shipping Pallet",
+      "milestone": "M3",
+      "prompt": "A sturdy shipping pallet built from composite slats on three runners.",
+      "target_triangles": 800,
+      "dimensions_m": [
+        1.0,
+        0.15,
+        1.2
+      ],
+      "physics": {
+        "mass_kg": 20,
+        "material": "wood",
+        "collider": "box"
+      },
+      "grab": {
+        "mode": "surface",
+        "two_handed": true
+      },
+      "spawn_menu": "props",
+      "batch": "B1_M3_props"
+    },
+    {
+      "id": "prop_bucket",
+      "category": "Props",
+      "name": "Metal Bucket",
+      "milestone": "M3",
+      "prompt": "A metal bucket with a wire carry handle.",
+      "target_triangles": 700,
+      "dimensions_m": [
+        0.3,
+        0.32,
+        0.3
+      ],
+      "physics": {
+        "mass_kg": 1.5,
+        "material": "metal",
+        "collider": "convex"
+      },
+      "grab": {
+        "mode": "points",
+        "points": [
+          "handle"
+        ]
+      },
+      "spawn_menu": "props",
+      "batch": "B1_M3_props"
+    },
+    {
+      "id": "prop_work_light",
+      "category": "Props",
+      "name": "Tripod Work Light",
+      "milestone": "M3",
+      "prompt": "A portable work light: a rectangular LED panel on a folding tripod stand.",
+      "target_triangles": 1500,
+      "dimensions_m": [
+        0.5,
+        1.6,
+        0.5
+      ],
+      "physics": {
+        "mass_kg": 5,
+        "material": "metal",
+        "collider": "compound_boxes"
+      },
+      "grab": {
+        "mode": "surface"
+      },
+      "spawn_menu": "props",
+      "notes": "Emissive only; no real-time light (performance budget).",
+      "batch": "B1_M3_props"
+    },
+    {
+      "id": "prop_ammo_crate",
+      "category": "Props",
+      "name": "Ammo Crate",
+      "milestone": "M11",
+      "prompt": "An ammunition crate with a hinged lid, side handles and an orange stripe.",
+      "target_triangles": 1500,
+      "dimensions_m": [
+        0.6,
+        0.35,
+        0.35
+      ],
+      "physics": {
+        "mass_kg": 10,
+        "material": "metal",
+        "collider": "box"
+      },
+      "grab": {
+        "mode": "points",
+        "points": [
+          "handle_left",
+          "handle_right"
+        ]
+      },
+      "spawn_menu": "weapons",
+      "notes": "Arena: refills magazines between waves.",
+      "batch": "B6_M11_armour_drone"
+    },
+    {
+      "id": "veh_buggy_frame",
+      "category": "Vehicles",
+      "name": "Buggy Chassis",
+      "milestone": "M6",
+      "prompt": "An open-frame two-seat dune buggy chassis with a roll cage, two bucket seats and a steering wheel, without wheels.",
+      "target_triangles": 5000,
+      "dimensions_m": [
+        1.6,
+        1.4,
+        2.6
+      ],
+      "physics": {
+        "mass_kg": 250,
+        "material": "metal",
+        "collider": "compound_boxes"
+      },
+      "grab": {
+        "mode": "points",
+        "points": [
+          "steering_wheel",
+          "roll_cage"
+        ]
+      },
+      "spawn_menu": "vehicles",
+      "notes": "Four prop_wheel instances are attached at wheel_FL/FR/RL/RR attachment points.",
+      "batch": "B3_M6_tools_vehicles"
+    },
+    {
+      "id": "veh_hand_cart",
+      "category": "Vehicles",
+      "name": "Utility Hand Cart",
+      "milestone": "M6",
+      "prompt": "A flat utility hand cart with four small caster wheels and a tubular push handle.",
+      "target_triangles": 1500,
+      "dimensions_m": [
+        0.6,
+        0.9,
+        1.0
+      ],
+      "physics": {
+        "mass_kg": 15,
+        "material": "metal",
+        "collider": "compound_boxes"
+      },
+      "grab": {
+        "mode": "points",
+        "points": [
+          "push_handle"
+        ]
+      },
+      "spawn_menu": "vehicles",
+      "batch": "B3_M6_tools_vehicles"
+    },
+    {
+      "id": "wpn_pistol_frame",
+      "category": "Weapons",
+      "name": "Pistol Frame",
+      "milestone": "M7",
+      "prompt": "The lower frame of a compact sci-fi semi-automatic pistol: textured grip, trigger guard, empty magazine well in the grip, accessory rail. Without slide, trigger or magazine.",
+      "target_triangles": 3000,
+      "dimensions_m": [
+        0.035,
+        0.13,
+        0.19
+      ],
+      "physics": {
+        "mass_kg": 0.6,
+        "material": "metal",
+        "collider": "compound_boxes"
+      },
+      "assembly": "weapon_pistol",
+      "batch": "B4_M7_pistol_gear"
+    },
+    {
+      "id": "wpn_pistol_slide",
+      "category": "Weapons",
+      "name": "Pistol Slide",
+      "milestone": "M7",
+      "prompt": "The upper slide of a compact sci-fi pistol as a separate part: rectangular, front and rear serrations, ejection port on the right side, sights on top, barrel muzzle at the front.",
+      "target_triangles": 1800,
+      "dimensions_m": [
+        0.03,
+        0.035,
+        0.19
+      ],
+      "physics": {
+        "mass_kg": 0.2,
+        "material": "metal",
+        "collider": "box"
+      },
+      "assembly": "weapon_pistol",
+      "batch": "B4_M7_pistol_gear"
+    },
+    {
+      "id": "wpn_pistol_magazine",
+      "category": "Weapons",
+      "name": "Pistol Magazine",
+      "milestone": "M7",
+      "prompt": "A pistol magazine: slim double-stack box with a flared baseplate and a visible top cartridge.",
+      "target_triangles": 600,
+      "dimensions_m": [
+        0.022,
+        0.13,
+        0.03
+      ],
+      "physics": {
+        "mass_kg": 0.15,
+        "material": "metal",
+        "collider": "box"
+      },
+      "grab": {
+        "mode": "points",
+        "points": [
+          "body"
+        ]
+      },
+      "assembly": "weapon_pistol",
+      "batch": "B4_M7_pistol_gear"
+    },
+    {
+      "id": "wpn_trigger_generic",
+      "category": "Weapons",
+      "name": "Trigger (shared)",
+      "milestone": "M7",
+      "prompt": "A single curved firearm trigger blade, a small separate mechanical part.",
+      "target_triangles": 150,
+      "dimensions_m": [
+        0.006,
+        0.025,
+        0.012
+      ],
+      "physics": null,
+      "notes": "Shared by all four weapons and the tool gun; scaled per weapon. Visual only (rotates with trigger axis).",
+      "batch": "B4_M7_pistol_gear"
+    },
+    {
+      "id": "wpn_smg_receiver",
+      "category": "Weapons",
+      "name": "SMG Body",
+      "milestone": "M8",
+      "prompt": "The body of a compact sci-fi submachine gun: receiver, short barrel shroud, pistol grip, vertical foregrip, folding stock, empty magazine well. Without magazine, trigger or charging handle.",
+      "target_triangles": 5500,
+      "dimensions_m": [
+        0.05,
+        0.22,
+        0.55
+      ],
+      "physics": {
+        "mass_kg": 2.4,
+        "material": "metal",
+        "collider": "compound_boxes"
+      },
+      "assembly": "weapon_smg",
+      "batch": "B5_M8_weapons"
+    },
+    {
+      "id": "wpn_smg_charging_handle",
+      "category": "Weapons",
+      "name": "SMG Charging Handle",
+      "milestone": "M8",
+      "prompt": "A small sliding charging handle with a T-shaped grip knob, a separate mechanical part.",
+      "target_triangles": 300,
+      "dimensions_m": [
+        0.03,
+        0.02,
+        0.08
+      ],
+      "physics": {
+        "mass_kg": 0.05,
+        "material": "metal",
+        "collider": "box"
+      },
+      "assembly": "weapon_smg",
+      "batch": "B5_M8_weapons"
+    },
+    {
+      "id": "wpn_smg_magazine",
+      "category": "Weapons",
+      "name": "SMG Magazine",
+      "milestone": "M8",
+      "prompt": "A straight submachine gun box magazine, long and slim, ribbed sides, polymer baseplate.",
+      "target_triangles": 700,
+      "dimensions_m": [
+        0.025,
+        0.2,
+        0.035
+      ],
+      "physics": {
+        "mass_kg": 0.3,
+        "material": "metal",
+        "collider": "box"
+      },
+      "grab": {
+        "mode": "points",
+        "points": [
+          "body"
+        ]
+      },
+      "assembly": "weapon_smg",
+      "batch": "B5_M8_weapons"
+    },
+    {
+      "id": "wpn_shotgun_receiver",
+      "category": "Weapons",
+      "name": "Shotgun Body",
+      "milestone": "M8",
+      "prompt": "The body of a pump-action sci-fi shotgun: receiver with loading port underneath and ejection port on the right, long barrel above a tubular magazine, solid stock, pistol grip. Without pump forend or trigger.",
+      "target_triangles": 6000,
+      "dimensions_m": [
+        0.06,
+        0.2,
+        0.95
+      ],
+      "physics": {
+        "mass_kg": 3.4,
+        "material": "metal",
+        "collider": "compound_boxes"
+      },
+      "assembly": "weapon_shotgun",
+      "batch": "B5_M8_weapons"
+    },
+    {
+      "id": "wpn_shotgun_pump",
+      "category": "Weapons",
+      "name": "Shotgun Pump",
+      "milestone": "M8",
+      "prompt": "The sliding pump forend of a shotgun as a separate part: ribbed cylindrical grip with a hollow centre for a magazine tube.",
+      "target_triangles": 900,
+      "dimensions_m": [
+        0.06,
+        0.06,
+        0.22
+      ],
+      "physics": {
+        "mass_kg": 0.3,
+        "material": "plastic",
+        "collider": "capsule"
+      },
+      "assembly": "weapon_shotgun",
+      "batch": "B5_M8_weapons"
+    },
+    {
+      "id": "wpn_rifle_receiver",
+      "category": "Weapons",
+      "name": "Rifle Body",
+      "milestone": "M8",
+      "prompt": "The body of a sci-fi assault rifle: receivers, long railed handguard, barrel with muzzle brake, adjustable stock, pistol grip, flat top with a small reflex sight, empty magazine well. Without magazine, trigger or charging handle.",
+      "target_triangles": 7000,
+      "dimensions_m": [
+        0.07,
+        0.25,
+        0.9
+      ],
+      "physics": {
+        "mass_kg": 3.6,
+        "material": "metal",
+        "collider": "compound_boxes"
+      },
+      "assembly": "weapon_rifle",
+      "batch": "B5_M8_weapons"
+    },
+    {
+      "id": "wpn_rifle_charging_handle",
+      "category": "Weapons",
+      "name": "Rifle Charging Handle",
+      "milestone": "M8",
+      "prompt": "A rifle charging handle: a T-shaped pull lever, a separate mechanical part.",
+      "target_triangles": 300,
+      "dimensions_m": [
+        0.05,
+        0.015,
+        0.07
+      ],
+      "physics": {
+        "mass_kg": 0.05,
+        "material": "metal",
+        "collider": "box"
+      },
+      "assembly": "weapon_rifle",
+      "batch": "B5_M8_weapons"
+    },
+    {
+      "id": "wpn_rifle_magazine",
+      "category": "Weapons",
+      "name": "Rifle Magazine",
+      "milestone": "M8",
+      "prompt": "A curved rifle box magazine with ribbed sides and a polymer baseplate.",
+      "target_triangles": 900,
+      "dimensions_m": [
+        0.035,
+        0.22,
+        0.07
+      ],
+      "physics": {
+        "mass_kg": 0.45,
+        "material": "metal",
+        "collider": "convex"
+      },
+      "grab": {
+        "mode": "points",
+        "points": [
+          "body"
+        ]
+      },
+      "assembly": "weapon_rifle",
+      "batch": "B5_M8_weapons"
+    },
+    {
+      "id": "ammo_round_small",
+      "category": "Ammo",
+      "name": "Pistol/SMG Cartridge",
+      "milestone": "M7",
+      "prompt": "A single pistol cartridge: brass casing with a copper bullet, lying horizontally.",
+      "target_triangles": 200,
+      "dimensions_m": [
+        0.01,
+        0.01,
+        0.03
+      ],
+      "physics": null,
+      "notes": "Visual: chambered round and top round in magazines.",
+      "batch": "B4_M7_pistol_gear"
+    },
+    {
+      "id": "ammo_casing_small",
+      "category": "Ammo",
+      "name": "Pistol/SMG Casing",
+      "milestone": "M7",
+      "prompt": "An empty spent brass pistol cartridge casing with an open mouth, lying horizontally.",
+      "target_triangles": 150,
+      "dimensions_m": [
+        0.01,
+        0.01,
+        0.02
+      ],
+      "physics": {
+        "mass_kg": 0.005,
+        "material": "metal",
+        "collider": "capsule"
+      },
+      "notes": "Pooled ejected casing (max 24 alive, then recycled).",
+      "batch": "B4_M7_pistol_gear"
+    },
+    {
+      "id": "ammo_round_rifle",
+      "category": "Ammo",
+      "name": "Rifle Cartridge",
+      "milestone": "M8",
+      "prompt": "A single bottlenecked rifle cartridge: brass casing with a pointed bullet, lying horizontally.",
+      "target_triangles": 200,
+      "dimensions_m": [
+        0.01,
+        0.01,
+        0.057
+      ],
+      "physics": null,
+      "batch": "B5_M8_weapons"
+    },
+    {
+      "id": "ammo_casing_rifle",
+      "category": "Ammo",
+      "name": "Rifle Casing",
+      "milestone": "M8",
+      "prompt": "An empty spent bottlenecked brass rifle casing with an open mouth, lying horizontally.",
+      "target_triangles": 150,
+      "dimensions_m": [
+        0.01,
+        0.01,
+        0.045
+      ],
+      "physics": {
+        "mass_kg": 0.012,
+        "material": "metal",
+        "collider": "capsule"
+      },
+      "batch": "B5_M8_weapons"
+    },
+    {
+      "id": "ammo_shell_shotgun",
+      "category": "Ammo",
+      "name": "Shotgun Shell",
+      "milestone": "M8",
+      "prompt": "A single shotgun shell: orange ribbed plastic hull with a brass metal base, lying horizontally.",
+      "target_triangles": 250,
+      "dimensions_m": [
+        0.02,
+        0.02,
+        0.07
+      ],
+      "physics": {
+        "mass_kg": 0.04,
+        "material": "plastic",
+        "collider": "capsule"
+      },
+      "grab": {
+        "mode": "surface"
+      },
+      "notes": "Loaded one at a time. The spent hull reuses this mesh with a darker material variant.",
+      "batch": "B5_M8_weapons"
+    },
+    {
+      "id": "gear_belt",
+      "category": "Gear",
+      "name": "Utility Belt",
+      "milestone": "M7",
+      "prompt": "A tactical utility belt forming a closed oval loop, with a buckle and mounting loops.",
+      "target_triangles": 1500,
+      "dimensions_m": [
+        0.4,
+        0.06,
+        0.3
+      ],
+      "physics": null,
+      "notes": "Follows the physical body's pelvis; holsters and pouches mount on it.",
+      "batch": "B4_M7_pistol_gear"
+    },
+    {
+      "id": "gear_ammo_pouch",
+      "category": "Gear",
+      "name": "Ammo Pouch",
+      "milestone": "M7",
+      "prompt": "A tactical belt pouch for magazines with an open top, elastic retention and a belt clip.",
+      "target_triangles": 1200,
+      "dimensions_m": [
+        0.12,
+        0.15,
+        0.06
+      ],
+      "physics": null,
+      "notes": "Reaching in and gripping produces a magazine matching the weapon in the other hand.",
+      "batch": "B4_M7_pistol_gear"
+    },
+    {
+      "id": "gear_shell_holder",
+      "category": "Gear",
+      "name": "Shell Holder",
+      "milestone": "M8",
+      "prompt": "A belt-mounted shotgun shell holder with six elastic loops in a row.",
+      "target_triangles": 800,
+      "dimensions_m": [
+        0.14,
+        0.08,
+        0.04
+      ],
+      "physics": null,
+      "batch": "B5_M8_weapons"
+    },
+    {
+      "id": "gear_holster_pistol",
+      "category": "Gear",
+      "name": "Hip Holster",
+      "milestone": "M7",
+      "prompt": "A rigid hip holster for a compact pistol, open top, belt loop mount.",
+      "target_triangles": 1200,
+      "dimensions_m": [
+        0.05,
+        0.22,
+        0.08
+      ],
+      "physics": null,
+      "batch": "B4_M7_pistol_gear"
+    },
+    {
+      "id": "gear_holster_back",
+      "category": "Gear",
+      "name": "Back Rifle Mount",
+      "milestone": "M7",
+      "prompt": "A back-worn rifle mount harness: a flat magnetic mounting plate with two clamps and crossed shoulder straps.",
+      "target_triangles": 1500,
+      "dimensions_m": [
+        0.35,
+        0.5,
+        0.1
+      ],
+      "physics": null,
+      "batch": "B4_M7_pistol_gear"
+    },
+    {
+      "id": "player_hand_palm",
+      "category": "Player",
+      "name": "Robotic Hand Palm (left)",
+      "milestone": "M3",
+      "prompt": "The palm of a left robotic hand in armoured glove style, with a wrist cuff and empty knuckle sockets for four fingers and a thumb, no fingers attached.",
+      "target_triangles": 2000,
+      "dimensions_m": [
+        0.09,
+        0.035,
+        0.1
+      ],
+      "physics": null,
+      "notes": "Right hand is a mirrored copy made on import (vertices mirrored, winding flipped), never a negative scale. Replaces the M1 placeholder hands.",
+      "batch": "B2_M3_player_hands"
+    },
+    {
+      "id": "player_finger_segment",
+      "category": "Player",
+      "name": "Robotic Finger Segment",
+      "milestone": "M3",
+      "prompt": "A single robotic finger segment: a rounded armoured link with a hinge knuckle at one end.",
+      "target_triangles": 200,
+      "dimensions_m": [
+        0.02,
+        0.02,
+        0.035
+      ],
+      "physics": null,
+      "notes": "Instanced 15x per hand (3 per finger, scaled 1.0/0.8/0.65). Segmented hand needs no skinning; finger curl is driven by grip/trigger values and grab poses.",
+      "batch": "B2_M3_player_hands"
+    },
+    {
+      "id": "tool_toolgun_body",
+      "category": "Tools",
+      "name": "Tool Gun",
+      "milestone": "M6",
+      "prompt": "A handheld sci-fi engineering tool gun: chunky pistol shape, small rectangular display on the back, coil emitter at the muzzle, no trigger.",
+      "target_triangles": 5000,
+      "dimensions_m": [
+        0.06,
+        0.2,
+        0.3
+      ],
+      "physics": {
+        "mass_kg": 1.2,
+        "material": "metal",
+        "collider": "compound_boxes"
+      },
+      "grab": {
+        "mode": "points",
+        "points": [
+          "grip"
+        ]
+      },
+      "spawn_menu": "tools",
+      "notes": "The mode hologram (Spline ui_ asset) is shown above the display.",
+      "batch": "B3_M6_tools_vehicles"
+    },
+    {
+      "id": "tool_physgun_body",
+      "category": "Tools",
+      "name": "Physics Gun",
+      "milestone": "M6",
+      "prompt": "A sci-fi gravity manipulator gun: long body with a rear pistol grip and a front handle, glowing core chamber, empty three-prong emitter mount at the front, no prongs.",
+      "target_triangles": 6000,
+      "dimensions_m": [
+        0.12,
+        0.22,
+        0.7
+      ],
+      "physics": {
+        "mass_kg": 3.0,
+        "material": "metal",
+        "collider": "compound_boxes"
+      },
+      "grab": {
+        "mode": "points",
+        "points": [
+          "grip",
+          "front_handle"
+        ],
+        "two_handed": true
+      },
+      "spawn_menu": "tools",
+      "batch": "B3_M6_tools_vehicles"
+    },
+    {
+      "id": "tool_physgun_prong",
+      "category": "Tools",
+      "name": "Physics Gun Prong",
+      "milestone": "M6",
+      "prompt": "A single curved emitter claw prong for a gravity gun, a separate mechanical part.",
+      "target_triangles": 400,
+      "dimensions_m": [
+        0.03,
+        0.03,
+        0.12
+      ],
+      "physics": null,
+      "notes": "Instanced 3x; prongs open and close while holding an object.",
+      "batch": "B3_M6_tools_vehicles"
+    },
+    {
+      "id": "tool_thruster",
+      "category": "Tools",
+      "name": "Thruster Module",
+      "milestone": "M6",
+      "prompt": "A compact rocket thruster module with a square mounting plate and a single nozzle.",
+      "target_triangles": 1500,
+      "dimensions_m": [
+        0.25,
+        0.35,
+        0.25
+      ],
+      "physics": {
+        "mass_kg": 3,
+        "material": "metal",
+        "collider": "convex"
+      },
+      "notes": "Placed by the tool gun thruster mode; emits a particle flame, no real-time light.",
+      "batch": "B3_M6_tools_vehicles"
+    },
+    {
+      "id": "tool_balloon",
+      "category": "Tools",
+      "name": "Balloon",
+      "milestone": "M6",
+      "prompt": "A round glossy balloon with a small knot at the bottom.",
+      "target_triangles": 500,
+      "dimensions_m": [
+        0.4,
+        0.5,
+        0.4
+      ],
+      "physics": {
+        "mass_kg": 0.02,
+        "material": "rubber",
+        "collider": "sphere"
+      },
+      "notes": "Placed by the tool gun balloon mode; tint set per instance; lift force applied in code.",
+      "batch": "B3_M6_tools_vehicles"
+    },
+    {
+      "id": "enemy_training_mannequin",
+      "category": "Enemies",
+      "name": "Training Mannequin",
+      "milestone": "M9",
+      "prompt": "A humanoid training mannequin standing in T-pose with empty hands: faceless smooth head, segmented plastic body with visible joints at shoulders, elbows, hips and knees, off-white plastic with orange target circles on chest and head.",
+      "target_triangles": 10000,
+      "dimensions_m": [
+        0.6,
+        1.8,
+        0.3
+      ],
+      "format": "GLB preferred (Godot imports skeletons and animations from GLB directly; FBX also works)",
+      "lod": true,
+      "rig": {
+        "type": "humanoid",
+        "height_m": 1.8,
+        "pose": "t_pose"
+      },
+      "animations": [
+        {
+          "name": "idle",
+          "action_id": 0
+        },
+        {
+          "name": "walk",
+          "action_id": 613
+        },
+        {
+          "name": "hit_reaction",
+          "action_id": 178
+        },
+        {
+          "name": "hit_reaction_alt",
+          "action_id": 179
+        },
+        {
+          "name": "knockdown",
+          "action_id": 187
+        }
+      ],
+      "physics": {
+        "mass_kg": 60,
+        "material": "plastic",
+        "collider": "ragdoll"
+      },
+      "spawn_menu": "enemies",
+      "hit_fx": [
+        "plastic_chips",
+        "dust"
+      ],
+      "batch": "C1_M9_mannequin",
+      "workflow": "character",
+      "procedural_animation": [
+        "get_up (ragdoll -> stand: joint springs ramped toward the idle pose; the catalog has no get-up clip)",
+        "aim (Animation Rigging aim constraint over idle/walk)"
+      ]
+    },
+    {
+      "id": "enemy_combat_robot",
+      "category": "Enemies",
+      "name": "Combat Android",
+      "milestone": "M10",
+      "prompt": "A slim humanoid combat android standing in T-pose with empty hands: graphite armour plates over a dark mechanical frame, orange shoulder markings, single teal visor, integrated blaster on the right forearm, clearly separated limbs.",
+      "target_triangles": 12000,
+      "dimensions_m": [
+        0.65,
+        1.85,
+        0.35
+      ],
+      "format": "GLB preferred (Godot imports skeletons and animations from GLB directly; FBX also works)",
+      "lod": true,
+      "rig": {
+        "type": "humanoid",
+        "height_m": 1.85,
+        "pose": "t_pose"
+      },
+      "animations": [
+        {
+          "name": "idle",
+          "action_id": 0
+        },
+        {
+          "name": "walk",
+          "action_id": 613
+        },
+        {
+          "name": "run",
+          "action_id": 659
+        },
+        {
+          "name": "hit_reaction",
+          "action_id": 178
+        },
+        {
+          "name": "hit_reaction_alt",
+          "action_id": 179
+        },
+        {
+          "name": "knockdown",
+          "action_id": 187
+        },
+        {
+          "name": "advance_fire",
+          "action_id": 690
+        },
+        {
+          "name": "retreat_fire",
+          "action_id": 680
+        },
+        {
+          "name": "cover_low_fire",
+          "action_id": 104
+        },
+        {
+          "name": "crouch_strafe",
+          "action_id": 623
+        }
+      ],
+      "physics": {
+        "mass_kg": 90,
+        "material": "metal",
+        "collider": "ragdoll"
+      },
+      "spawn_menu": "enemies",
+      "hit_fx": [
+        "sparks",
+        "metal_debris",
+        "smoke",
+        "oil_leak"
+      ],
+      "batch": "C2_M10_combat_robot",
+      "workflow": "character",
+      "procedural_animation": [
+        "get_up (ragdoll -> stand: joint springs ramped toward the idle pose; the catalog has no get-up clip)",
+        "aim (Animation Rigging aim constraint over idle/walk)"
+      ]
+    },
+    {
+      "id": "enemy_heavy_robot",
+      "category": "Enemies",
+      "name": "Heavy Robot (frame)",
+      "milestone": "M11",
+      "prompt": "A heavy bulky humanoid robot standing in T-pose with empty hands: wide shoulders, thick legs, exposed mechanical frame and joints with bare mounting points for armour, shoulder-mounted cannon on the right, no armour plates.",
+      "target_triangles": 10500,
+      "dimensions_m": [
+        1.1,
+        2.3,
+        0.6
+      ],
+      "format": "GLB preferred (Godot imports skeletons and animations from GLB directly; FBX also works)",
+      "lod": true,
+      "rig": {
+        "type": "humanoid",
+        "height_m": 2.3,
+        "pose": "t_pose"
+      },
+      "animations": [
+        {
+          "name": "idle",
+          "action_id": 0
+        },
+        {
+          "name": "heavy_walk",
+          "action_id": 610
+        },
+        {
+          "name": "hit_reaction",
+          "action_id": 178
+        },
+        {
+          "name": "knockdown",
+          "action_id": 187
+        },
+        {
+          "name": "advance_fire",
+          "action_id": 690
+        },
+        {
+          "name": "retreat_fire",
+          "action_id": 680
+        }
+      ],
+      "physics": {
+        "mass_kg": 220,
+        "material": "metal",
+        "collider": "ragdoll"
+      },
+      "spawn_menu": "enemies",
+      "hit_fx": [
+        "sparks",
+        "metal_debris",
+        "smoke",
+        "oil_leak"
+      ],
+      "notes": "Total with plates: 10500 + 4200 = 14700 triangles (budget 15000).",
+      "batch": "C3_M11_heavy_robot",
+      "workflow": "character",
+      "procedural_animation": [
+        "get_up (ragdoll -> stand: joint springs ramped toward the idle pose; the catalog has no get-up clip)",
+        "aim (Animation Rigging aim constraint over idle/walk)"
+      ]
+    },
+    {
+      "id": "enemy_heavy_armor_chest",
+      "category": "Enemies",
+      "name": "Heavy Armour: Chest",
+      "milestone": "M11",
+      "prompt": "A thick curved chest armour plate for a large robot, bolted edges, orange warning stripe.",
+      "target_triangles": 1200,
+      "dimensions_m": [
+        0.7,
+        0.6,
+        0.35
+      ],
+      "physics": {
+        "mass_kg": 25,
+        "material": "metal",
+        "collider": "convex"
+      },
+      "notes": "Attached to the chest bone; detaches as a rigidbody when its armour HP reaches 0.",
+      "batch": "B6_M11_armour_drone"
+    },
+    {
+      "id": "enemy_heavy_armor_shoulder",
+      "category": "Enemies",
+      "name": "Heavy Armour: Shoulder",
+      "milestone": "M11",
+      "prompt": "A rounded layered shoulder pauldron armour plate for a large robot.",
+      "target_triangles": 600,
+      "dimensions_m": [
+        0.35,
+        0.25,
+        0.35
+      ],
+      "physics": {
+        "mass_kg": 10,
+        "material": "metal",
+        "collider": "convex"
+      },
+      "notes": "Used twice (left mirrored on import).",
+      "batch": "B6_M11_armour_drone"
+    },
+    {
+      "id": "enemy_heavy_armor_helmet",
+      "category": "Enemies",
+      "name": "Heavy Armour: Helmet",
+      "milestone": "M11",
+      "prompt": "A heavy armoured helmet shell for a large robot with a narrow visor slit.",
+      "target_triangles": 800,
+      "dimensions_m": [
+        0.35,
+        0.3,
+        0.35
+      ],
+      "physics": {
+        "mass_kg": 8,
+        "material": "metal",
+        "collider": "convex"
+      },
+      "batch": "B6_M11_armour_drone"
+    },
+    {
+      "id": "enemy_heavy_armor_shin",
+      "category": "Enemies",
+      "name": "Heavy Armour: Shin",
+      "milestone": "M11",
+      "prompt": "A tall curved shin guard armour plate for a large robot leg.",
+      "target_triangles": 500,
+      "dimensions_m": [
+        0.2,
+        0.45,
+        0.2
+      ],
+      "physics": {
+        "mass_kg": 6,
+        "material": "metal",
+        "collider": "convex"
+      },
+      "notes": "Used twice (left mirrored on import).",
+      "batch": "B6_M11_armour_drone"
+    },
+    {
+      "id": "enemy_drone_body",
+      "category": "Enemies",
+      "name": "Combat Drone",
+      "milestone": "M11",
+      "prompt": "A quadcopter combat drone: compact armoured body, four arms ending in empty rotor rings, small gun pod underneath, single teal sensor eye.",
+      "target_triangles": 5000,
+      "dimensions_m": [
+        0.8,
+        0.25,
+        0.8
+      ],
+      "lod": true,
+      "physics": {
+        "mass_kg": 6,
+        "material": "metal",
+        "collider": "compound_boxes"
+      },
+      "spawn_menu": "enemies",
+      "hit_fx": [
+        "sparks",
+        "metal_debris",
+        "smoke"
+      ],
+      "notes": "Not rigged. Flies with forces; on death becomes a plain falling rigidbody.",
+      "batch": "B6_M11_armour_drone"
+    },
+    {
+      "id": "enemy_drone_rotor",
+      "category": "Enemies",
+      "name": "Drone Rotor",
+      "milestone": "M11",
+      "prompt": "A single small four-blade propeller rotor, a separate flat part.",
+      "target_triangles": 200,
+      "dimensions_m": [
+        0.25,
+        0.02,
+        0.25
+      ],
+      "physics": null,
+      "notes": "Instanced 4x; rotors can be shot off.",
+      "batch": "B6_M11_armour_drone"
+    }
+  ],
+  "assemblies": {
+    "weapon_pistol": {
+      "spawn_menu": "weapons",
+      "reload_type": "magazine_slide",
+      "budget_triangles": 10000,
+      "parts": [
+        {
+          "asset": "wpn_pistol_frame",
+          "role": "root"
+        },
+        {
+          "asset": "wpn_pistol_slide",
+          "role": "slide",
+          "attach_point": "ap_slide",
+          "joint": "linear_z",
+          "travel_m": 0.03
+        },
+        {
+          "asset": "wpn_trigger_generic",
+          "role": "trigger",
+          "attach_point": "ap_trigger",
+          "joint": "visual_rotate_x"
+        },
+        {
+          "asset": "wpn_pistol_magazine",
+          "role": "magazine",
+          "attach_point": "ap_mag_well",
+          "joint": "snap_zone"
+        },
+        {
+          "asset": "ammo_round_small",
+          "role": "chambered_round",
+          "attach_point": "ap_chamber"
+        }
+      ],
+      "grab_points": [
+        "grip (primary)",
+        "slide (rack)",
+        "magazine"
+      ],
+      "holster": "gear_holster_pistol",
+      "stats_seed": {
+        "fire_mode": "semi",
+        "fire_rate_rpm": 400,
+        "damage": 25,
+        "magazine_capacity": 15,
+        "recoil_impulse": 1.2,
+        "range_m": 60
+      }
+    },
+    "weapon_smg": {
+      "spawn_menu": "weapons",
+      "reload_type": "magazine_charging_handle",
+      "budget_triangles": 10000,
+      "parts": [
+        {
+          "asset": "wpn_smg_receiver",
+          "role": "root"
+        },
+        {
+          "asset": "wpn_smg_charging_handle",
+          "role": "bolt",
+          "attach_point": "ap_charging",
+          "joint": "linear_z",
+          "travel_m": 0.05
+        },
+        {
+          "asset": "wpn_trigger_generic",
+          "role": "trigger",
+          "attach_point": "ap_trigger",
+          "joint": "visual_rotate_x"
+        },
+        {
+          "asset": "wpn_smg_magazine",
+          "role": "magazine",
+          "attach_point": "ap_mag_well",
+          "joint": "snap_zone"
+        },
+        {
+          "asset": "ammo_round_small",
+          "role": "chambered_round",
+          "attach_point": "ap_chamber"
+        }
+      ],
+      "grab_points": [
+        "grip (primary)",
+        "foregrip (secondary)",
+        "charging handle",
+        "magazine"
+      ],
+      "holster": "gear_holster_back",
+      "stats_seed": {
+        "fire_mode": "auto",
+        "fire_rate_rpm": 800,
+        "damage": 14,
+        "magazine_capacity": 30,
+        "recoil_impulse": 0.8,
+        "range_m": 40
+      }
+    },
+    "weapon_shotgun": {
+      "spawn_menu": "weapons",
+      "reload_type": "single_shell_pump",
+      "budget_triangles": 10000,
+      "parts": [
+        {
+          "asset": "wpn_shotgun_receiver",
+          "role": "root"
+        },
+        {
+          "asset": "wpn_shotgun_pump",
+          "role": "pump",
+          "attach_point": "ap_pump",
+          "joint": "linear_z",
+          "travel_m": 0.09
+        },
+        {
+          "asset": "wpn_trigger_generic",
+          "role": "trigger",
+          "attach_point": "ap_trigger",
+          "joint": "visual_rotate_x"
+        },
+        {
+          "asset": "ammo_shell_shotgun",
+          "role": "shell",
+          "attach_point": "ap_loading_port",
+          "joint": "snap_zone"
+        }
+      ],
+      "grab_points": [
+        "grip (primary)",
+        "pump (secondary + rack)"
+      ],
+      "holster": "gear_holster_back",
+      "stats_seed": {
+        "fire_mode": "pump",
+        "pellets": 8,
+        "spread_deg": 6,
+        "damage_per_pellet": 9,
+        "tube_capacity": 6,
+        "recoil_impulse": 3.0,
+        "range_m": 25
+      }
+    },
+    "weapon_rifle": {
+      "spawn_menu": "weapons",
+      "reload_type": "magazine_charging_handle",
+      "budget_triangles": 10000,
+      "parts": [
+        {
+          "asset": "wpn_rifle_receiver",
+          "role": "root"
+        },
+        {
+          "asset": "wpn_rifle_charging_handle",
+          "role": "bolt",
+          "attach_point": "ap_charging",
+          "joint": "linear_z",
+          "travel_m": 0.07
+        },
+        {
+          "asset": "wpn_trigger_generic",
+          "role": "trigger",
+          "attach_point": "ap_trigger",
+          "joint": "visual_rotate_x"
+        },
+        {
+          "asset": "wpn_rifle_magazine",
+          "role": "magazine",
+          "attach_point": "ap_mag_well",
+          "joint": "snap_zone"
+        },
+        {
+          "asset": "ammo_round_rifle",
+          "role": "chambered_round",
+          "attach_point": "ap_chamber"
+        }
+      ],
+      "grab_points": [
+        "grip (primary)",
+        "handguard (secondary)",
+        "charging handle",
+        "magazine"
+      ],
+      "holster": "gear_holster_back",
+      "stats_seed": {
+        "fire_mode": "semi_auto_select",
+        "fire_rate_rpm": 600,
+        "damage": 35,
+        "magazine_capacity": 30,
+        "recoil_impulse": 2.2,
+        "range_m": 120,
+        "one_hand_instability": 3.0
+      }
+    },
+    "enemy_heavy_robot_armoured": {
+      "parts": [
+        {
+          "asset": "enemy_heavy_robot",
+          "role": "root"
+        },
+        {
+          "asset": "enemy_heavy_armor_chest",
+          "role": "armour",
+          "bone": "Chest",
+          "armour_hp": 150
+        },
+        {
+          "asset": "enemy_heavy_armor_shoulder",
+          "role": "armour",
+          "bone": "RightShoulder",
+          "armour_hp": 80
+        },
+        {
+          "asset": "enemy_heavy_armor_shoulder",
+          "role": "armour",
+          "bone": "LeftShoulder",
+          "armour_hp": 80,
+          "mirror": true
+        },
+        {
+          "asset": "enemy_heavy_armor_helmet",
+          "role": "armour",
+          "bone": "Head",
+          "armour_hp": 100
+        },
+        {
+          "asset": "enemy_heavy_armor_shin",
+          "role": "armour",
+          "bone": "RightLowerLeg",
+          "armour_hp": 60
+        },
+        {
+          "asset": "enemy_heavy_armor_shin",
+          "role": "armour",
+          "bone": "LeftLowerLeg",
+          "armour_hp": 60,
+          "mirror": true
+        }
+      ]
+    },
+    "enemy_drone": {
+      "parts": [
+        {
+          "asset": "enemy_drone_body",
+          "role": "root"
+        },
+        {
+          "asset": "enemy_drone_rotor",
+          "role": "rotor",
+          "attach_point": "ap_rotor_fl"
+        },
+        {
+          "asset": "enemy_drone_rotor",
+          "role": "rotor",
+          "attach_point": "ap_rotor_fr"
+        },
+        {
+          "asset": "enemy_drone_rotor",
+          "role": "rotor",
+          "attach_point": "ap_rotor_rl"
+        },
+        {
+          "asset": "enemy_drone_rotor",
+          "role": "rotor",
+          "attach_point": "ap_rotor_rr"
+        }
+      ]
+    },
+    "player_hand": {
+      "parts": [
+        {
+          "asset": "player_hand_palm",
+          "role": "root"
+        },
+        {
+          "asset": "player_finger_segment",
+          "role": "finger",
+          "count": 15,
+          "scales": [
+            1.0,
+            0.8,
+            0.65
+          ]
+        }
+      ]
+    },
+    "tool_physgun": {
+      "parts": [
+        {
+          "asset": "tool_physgun_body",
+          "role": "root"
+        },
+        {
+          "asset": "tool_physgun_prong",
+          "role": "prong",
+          "count": 3,
+          "attach_point": "ap_prong_<n>"
+        }
+      ]
+    }
+  }
+}

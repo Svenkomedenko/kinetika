@@ -1,0 +1,144 @@
+extends Node3D
+## M1 test room: floor, walls, a table, a 1 kg cube and a 25 kg block, plus a
+## performance readout. All geometry is placeholder (TODO) until the Spline hub
+## scene and the Mint props arrive (M3, M4).
+
+const ROOM_HALF := 4.0
+const ROOM_HEIGHT := 3.0
+const RESPAWN_BELOW := -5.0
+
+var rig: PlayerRig
+var cube: Grabbable
+var block: Grabbable
+var _stats: Label3D
+var _stats_timer := 0.0
+var _spawns := {}  # Grabbable -> Transform3D
+
+
+func _ready() -> void:
+	_build_lighting()
+	_build_room()
+	cube = _spawn_box("TODO_placeholder_cube_1kg", Vector3(0.1, 0.1, 0.1), 1.0,
+		Palette.ORANGE, Vector3(0.0, 0.81, -0.65), 0.6, 0.1)
+	block = _spawn_box("TODO_placeholder_block_25kg", Vector3(0.4, 0.4, 0.4), 25.0,
+		Palette.OFFWHITE, Vector3(0.9, 0.201, -1.1), 0.8, 0.0)
+	block.two_handed = true
+	rig = PlayerRig.new()
+	rig.name = "PlayerRig"
+	add_child(rig)
+
+
+func _physics_process(_delta: float) -> void:
+	for body in _spawns.keys():
+		var prop := body as Grabbable
+		if prop.global_position.y < RESPAWN_BELOW and not prop.is_held():
+			prop.global_transform = _spawns[body]
+			prop.linear_velocity = Vector3.ZERO
+			prop.angular_velocity = Vector3.ZERO
+
+
+func _process(delta: float) -> void:
+	_stats_timer -= delta
+	if _stats_timer > 0.0 or _stats == null:
+		return
+	_stats_timer = 0.5
+	_stats.text = "KINETIKA M1\n%d FPS  |  fizika %d Hz\nkocka 1 kg  |  blok 25 kg" % [
+		Engine.get_frames_per_second(), Engine.physics_ticks_per_second]
+
+
+func _build_lighting() -> void:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Palette.GRAPHITE
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.75, 0.78, 0.85)
+	env.ambient_light_energy = 0.6
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	var world_env := WorldEnvironment.new()
+	world_env.name = "WorldEnvironment"
+	world_env.environment = env
+	add_child(world_env)
+
+	var sun := DirectionalLight3D.new()
+	sun.name = "Sun"
+	sun.rotation_degrees = Vector3(-55.0, 35.0, 0.0)
+	sun.light_energy = 1.1
+	sun.shadow_enabled = true
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = 12.0
+	add_child(sun)
+
+
+func _build_room() -> void:
+	var floor_material := Palette.material(Palette.GUNMETAL, 0.9)
+	var wall_material := Palette.material(Palette.GRAPHITE.lightened(0.15), 0.9)
+	var h := ROOM_HALF
+	_static_box("TODO_placeholder_floor", Vector3(h * 2.0, 0.2, h * 2.0), Vector3(0.0, -0.1, 0.0), floor_material)
+	_static_box("TODO_placeholder_wall_n", Vector3(h * 2.0, ROOM_HEIGHT, 0.2), Vector3(0.0, ROOM_HEIGHT / 2.0, -h), wall_material)
+	_static_box("TODO_placeholder_wall_s", Vector3(h * 2.0, ROOM_HEIGHT, 0.2), Vector3(0.0, ROOM_HEIGHT / 2.0, h), wall_material)
+	_static_box("TODO_placeholder_wall_e", Vector3(0.2, ROOM_HEIGHT, h * 2.0), Vector3(h, ROOM_HEIGHT / 2.0, 0.0), wall_material)
+	_static_box("TODO_placeholder_wall_w", Vector3(0.2, ROOM_HEIGHT, h * 2.0), Vector3(-h, ROOM_HEIGHT / 2.0, 0.0), wall_material)
+	# A wall within arm's reach on the left, for testing that hands cannot pass through.
+	_static_box("TODO_placeholder_test_wall", Vector3(0.1, 2.2, 1.6), Vector3(-0.75, 1.1, -0.4), wall_material)
+	# Table in front of the player.
+	var table_material := Palette.material(Palette.OFFWHITE.darkened(0.2), 0.7)
+	_static_box("TODO_placeholder_table", Vector3(1.2, 0.05, 0.6), Vector3(0.0, 0.735, -0.7), table_material)
+	_static_box("TODO_placeholder_table_base", Vector3(0.9, 0.71, 0.4), Vector3(0.0, 0.355, -0.7), table_material)
+
+	_stats = Label3D.new()
+	_stats.name = "Stats"
+	_stats.font_size = 48
+	_stats.pixel_size = 0.0015
+	_stats.modulate = Palette.TEAL
+	_stats.outline_size = 0
+	_stats.position = Vector3(0.0, 1.8, -h + 0.11)
+	add_child(_stats)
+
+
+func _static_box(node_name: String, size: Vector3, center: Vector3, material: Material) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.collision_layer = Layers.ENVIRONMENT
+	body.collision_mask = 0
+	body.position = center
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+	var mesh := MeshInstance3D.new()
+	var box_mesh := BoxMesh.new()
+	box_mesh.size = size
+	mesh.mesh = box_mesh
+	mesh.material_override = material
+	body.add_child(mesh)
+	add_child(body)
+	return body
+
+
+func _spawn_box(node_name: String, size: Vector3, body_mass: float, color: Color, at: Vector3,
+		friction: float, bounce: float) -> Grabbable:
+	var prop := Grabbable.new()
+	prop.name = node_name
+	prop.mass = body_mass
+	prop.collision_layer = Layers.PROPS
+	prop.collision_mask = Layers.PROP_MASK
+	var physics_material := PhysicsMaterial.new()
+	physics_material.friction = friction
+	physics_material.bounce = bounce
+	prop.physics_material_override = physics_material
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	prop.add_child(shape)
+	var mesh := MeshInstance3D.new()
+	var box_mesh := BoxMesh.new()
+	box_mesh.size = size
+	mesh.mesh = box_mesh
+	mesh.material_override = Palette.material(color, 0.6)
+	prop.add_child(mesh)
+	prop.position = at
+	add_child(prop)
+	_spawns[prop] = prop.global_transform
+	return prop
