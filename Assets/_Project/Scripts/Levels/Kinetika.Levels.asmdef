@@ -1,0 +1,16 @@
+{
+    "name": "Kinetika.Levels",
+    "rootNamespace": "Kinetika.Levels",
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false,
+    "references": [
+        "Kinetika.Core"
+    ]
+}

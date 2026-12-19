@@ -4,7 +4,7 @@ Izvorna VR fizikalna sandbox igra za **Meta Quest 3S** (kompatibilna s Quest 3),
 Osjećaj igre: fizičko tijelo i ruke, predmeti s težinom, oružje s ručnim punjenjem te slobodni sandbox s izbornikom za stvaranje objekata i alatima za gradnju.
 Ne koriste se nikakvi asseti, nazivi ni kod iz postojećih igara.
 
-> Status: **M0 – planiranje**. Ovaj dokument, `Assets/_Project/Data/manifest.json` i `SPLINE_TODO.md` čekaju Vašu potvrdu. Ništa se ne generira (Mint/Spline krediti) prije potvrde.
+> Status: plan potvrđen 19. 12. 2026.; **M1 u tijeku** (kod napisan, čeka build i test, vidi `Docs/reports/M1.md`). Ništa se ne generira (Mint/Spline krediti) prije potvrde.
 >
 > **Odluka 19. 12. 2026.:** sve 3D modele umjesto Meshyja izrađuje **Mint** (Mint MCP konektor). Spline ostaje za okoliš, arhitekturu i sučelje.
 
@@ -39,7 +39,7 @@ Ovaj rad se odvija u privremenom cloud kontejneru (Linux). Utvrđeno stanje:
 |---|---|---|
 | Engine | Unity 6 LTS (6000.x LTS) | Točna verzija fiksira se u M1 (`ProjectSettings/ProjectVersion.txt`) i u README-u. |
 | Render | URP, mobilni/Quest profil | Forward, MSAA 4x, bez HDR-a i post-procesiranja, single-pass instanced, FFR (razina „High"), dinamička rezolucija isključena na početku. |
-| XR | OpenXR plugin + Meta XR Core SDK (OpenXR backend) + Meta XR Interaction SDK | XR Interaction Toolkit samo za UI raycast ako zatreba; vlastiti fizički grab sustav (sekcija 3.3). Kompatibilnost verzija paketa provjerava se u M1. |
+| XR | Unity OpenXR plugin (Meta Quest Support, Touch / Touch Plus profili); Meta XR Core SDK i Meta XR Simulator opcionalno (`-WithMetaSdk`) | Runtime kod koristi ugrađeni XR InputDevices API i ne ovisi o paketima; vlastiti fizički grab sustav (sekcija 3.3). Meta SDK postaje obvezan tek ako zatreba funkcija koju OpenXR ne pokriva. |
 | Fizika | PhysX: Rigidbody, ConfigurableJoint; ArticulationBody samo ako mjerenja pokažu prednost (npr. ragdoll) | |
 | Navigacija | Unity AI Navigation (NavMeshSurface, NavMeshAgent) | |
 | Uvoz GLB | glTFast (`com.unity.cloud.gltfast`) | Spline i Mint GLB. Rigani likovi kao FBX (Humanoid avatar); ako Mint ponudi samo GLB, pretvorba u FBX u M3. |

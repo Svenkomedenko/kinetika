@@ -1,0 +1,18 @@
+{
+    "name": "Kinetika.Weapons",
+    "rootNamespace": "Kinetika.Weapons",
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false,
+    "references": [
+        "Kinetika.Core",
+        "Kinetika.Physics",
+        "Kinetika.Interaction"
+    ]
+}

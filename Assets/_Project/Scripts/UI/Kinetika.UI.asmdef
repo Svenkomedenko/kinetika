@@ -1,0 +1,17 @@
+{
+    "name": "Kinetika.UI",
+    "rootNamespace": "Kinetika.UI",
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false,
+    "references": [
+        "Kinetika.Core",
+        "Kinetika.Spawn"
+    ]
+}
