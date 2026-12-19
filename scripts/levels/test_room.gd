@@ -1,15 +1,17 @@
 extends Node3D
-## M1 test room: floor, walls, a table, a 1 kg cube and a 25 kg block, plus a
+## Test room: floor, walls, a table, a 1 kg cube and a 25 kg block (M1); stairs,
+## a 30 degree ramp, a 1.5 m climbing ledge and the comfort panel (M2); plus a
 ## performance readout. All geometry is placeholder (TODO) until the Spline hub
 ## scene and the Mint props arrive (M3, M4).
 
-const ROOM_HALF := 4.0
+const ROOM_HALF := 5.0
 const ROOM_HEIGHT := 3.0
 const RESPAWN_BELOW := -5.0
 
 var rig: PlayerRig
 var cube: Grabbable
 var block: Grabbable
+var comfort_panel: ComfortPanel
 var _stats: Label3D
 var _stats_timer := 0.0
 var _spawns := {}  # Grabbable -> Transform3D
@@ -42,7 +44,7 @@ func _process(delta: float) -> void:
 	if _stats_timer > 0.0 or _stats == null:
 		return
 	_stats_timer = 0.5
-	_stats.text = "KINETIKA M1\n%d FPS  |  fizika %d Hz\nkocka 1 kg  |  blok 25 kg" % [
+	_stats.text = "KINETIKA M2\n%d FPS  |  fizika %d Hz\nkocka 1 kg  |  blok 25 kg" % [
 		Engine.get_frames_per_second(), Engine.physics_ticks_per_second]
 
 
@@ -85,6 +87,16 @@ func _build_room() -> void:
 	_static_box("TODO_placeholder_table", Vector3(1.2, 0.05, 0.6), Vector3(0.0, 0.735, -0.7), table_material)
 	_static_box("TODO_placeholder_table_base", Vector3(0.9, 0.71, 0.4), Vector3(0.0, 0.355, -0.7), table_material)
 
+	_build_movement_course(wall_material)
+
+	comfort_panel = ComfortPanel.new()
+	comfort_panel.name = "ComfortPanel"
+	comfort_panel.position = Vector3(1.05, 1.25, 0.1)
+	comfort_panel.rotation_degrees = Vector3(0.0, -90.0, 0.0)
+	add_child(comfort_panel)
+	_static_box("TODO_placeholder_panel_back", Vector3(0.06, 0.8, 0.45), Vector3(1.1, 1.25, 0.1),
+		Palette.material(Palette.GRAPHITE, 0.8))
+
 	_stats = Label3D.new()
 	_stats.name = "Stats"
 	_stats.font_size = 48
@@ -93,6 +105,31 @@ func _build_room() -> void:
 	_stats.outline_size = 0
 	_stats.position = Vector3(0.0, 1.8, -h + 0.11)
 	add_child(_stats)
+
+
+## Stairs on the left, a 30 degree ramp on the right and a climbing ledge behind
+## the start position.
+func _build_movement_course(material: Material) -> void:
+	var accent := Palette.material(Palette.ORANGE, 0.7)
+	# Stairs: 6 steps of 0.15 m x 0.3 m going toward -Z, then a landing at 0.9 m.
+	for i in 6:
+		var height := 0.15 * (i + 1)
+		_static_box("TODO_placeholder_step_%d" % (i + 1), Vector3(1.2, height, 0.3),
+			Vector3(-3.0, height * 0.5, -1.0 - 0.3 * i), material)
+	_static_box("TODO_placeholder_stairs_landing", Vector3(1.2, 0.9, 1.2), Vector3(-3.0, 0.45, -3.25), material)
+	# Ramp: 30 degrees, rising toward -Z to a 1.0 m platform.
+	var ramp_length := 2.0
+	var angle := deg_to_rad(30.0)
+	var rise := sin(angle) * ramp_length
+	var run := cos(angle) * ramp_length
+	var ramp := _static_box("TODO_placeholder_ramp_30", Vector3(1.4, 0.1, ramp_length),
+		Vector3(3.0, rise * 0.5 - 0.05 * cos(angle), -1.0 - run * 0.5), material)
+	ramp.rotation = Vector3(angle, 0.0, 0.0)
+	_static_box("TODO_placeholder_ramp_platform", Vector3(1.4, rise, 1.2),
+		Vector3(3.0, rise * 0.5, -1.0 - run - 0.6), material)
+	# Climbing ledge: 1.5 m high, behind the player, with an orange lip to grab.
+	_static_box("TODO_placeholder_ledge_1_5m", Vector3(2.0, 1.5, 1.0), Vector3(0.0, 0.75, 2.8), material)
+	_static_box("TODO_placeholder_ledge_lip", Vector3(2.0, 0.04, 0.06), Vector3(0.0, 1.52, 2.33), accent)
 
 
 func _static_box(node_name: String, size: Vector3, center: Vector3, material: Material) -> StaticBody3D:

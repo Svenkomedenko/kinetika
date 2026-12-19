@@ -30,15 +30,22 @@ Gotovi APK (`kinetika-quest-*.apk`) ne sprema se u repozitorij. Dostavlja se kao
 
 Logovi bez računala: Bugjaeger → *Logcat*, filter `godot`.
 
-## 2. Upravljanje (M1)
+## 2. Upravljanje
 
 | Radnja | Kontroler |
 |---|---|
+| Hodanje | lijeva palica (smjer prema pogledu ili prema lijevom kontroleru, prema postavci) |
+| Trčanje | klik lijeve palice tijekom hodanja |
+| Okret | desna palica lijevo/desno: skokovito (30°, 45° ili 15°) ili glatko |
+| Skok | tipka **A** |
+| Čučanj | tipka **B** (uključi/isključi); stvarno čučanje također spušta tijelo |
 | Hvatanje i držanje | tipka **grip** (pritisak iznad 60 %, otpuštanje ispod 40 %) |
 | Bacanje | zamah i otpuštanje tipke grip |
 | Dvoručni hvat | obje ruke na istom predmetu; teret se dijeli |
+| Penjanje | grip na zidu, rubu ili podu (bez predmeta u blizini) i povlačenje ruke prema dolje; ruke se izmjenjuju |
+| Postavke udobnosti | ploča „UDOBNOST" desno od početnog mjesta: dodirnite gumb rukom |
 
-Fizičke ruke ne prolaze kroz zidove ni stol. Ako ruka zapne više od 0,6 m od kontrolera dulje od pola sekunde, vraća se na kontroler.
+Fizičke ruke ne prolaze kroz zidove ni stol. Ako ruka zapne više od 0,6 m od kontrolera dulje od pola sekunde, vraća se na kontroler. Tijelo je fizičko: ako stvarno zakoračite u zid, pogled se zaustavlja na zidu. Pri umjetnom kretanju i okretanju rubovi slike tamne (vinjeta, podesiva na ploči).
 
 ## 3. Build (za razvoj)
 
@@ -54,8 +61,11 @@ Build radi na Linuxu bez grafičkog sučelja, pa se može izvoditi u cloud okru�
 ```bash
 export GODOT=/putanja/Godot_v4.8-stable_linux.x86_64
 export ANDROID_HOME=/putanja/android-sdk
-tools/run_tests.sh             # headless testovi (fizičke ruke, hvatanje, bacanje)
+tools/run_tests.sh             # headless testovi (ruke, hvatanje, tijelo, kretanje, penjanje)
 tools/build_apk.sh debug       # build/kinetika-quest-debug.apk
+# Slike scene bez headseta (programski Vulkan renderer, paket mesa-vulkan-drivers):
+xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT" --xr-mode off --rendering-driver vulkan \
+  --resolution 1600x900 --path . --script res://tools/capture_screenshots.gd -- docs/images m2
 ```
 
 Za release build postavite `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` i `_PASSWORD` i pokrenite `tools/build_apk.sh release`. Ključevi i lozinke nikad se ne commitaju (`*.keystore` i `.env` su u `.gitignore`).
@@ -70,14 +80,17 @@ export_presets.cfg            izvozni profil "Meta Quest"
 openxr_action_map.tres        OpenXR mapa akcija (Touch kontroleri)
 addons/godotopenxrvendors/    Metin OpenXR loader (GDExtension)
 scripts/
-  core/        kinetika.gd (autoload: OpenXR, frekvencija), layers.gd, palette.gd
+  core/        kinetika.gd (autoload: OpenXR, frekvencija), comfort_settings.gd, layers.gd, palette.gd
   physics/     stable_pd.gd (stabilni PD regulator)
   interaction/ physics_hand.gd, hand_grabber.gd, grabbable.gd, grab_point.gd
-  player/      player_rig.gd (XROrigin, kamera, kontroleri, fizičke ruke)
-  levels/      test_room.gd (testna soba M1)
+  player/      player_rig.gd (XROrigin, kamera, kontroleri, ulaz, okret), player_body.gd (fizičko tijelo),
+               comfort_vignette.gd
+  ui/          comfort_panel.gd (privremena ploča postavki udobnosti)
+  levels/      test_room.gd (testna soba: stol, stepenice, rampa, izbočina za penjanje)
 scenes/main.tscn              glavna scena
-tests/test_runner.gd          headless testovi
-tools/                        run_tests.sh, build_apk.sh
+tests/test_m1.gd, test_m2.gd  headless testovi
+tools/                        run_tests.sh, build_apk.sh, capture_screenshots.gd (slike bez headseta)
+docs/images/                  slike scene po milestoneima
 data/manifest.json            popis svih 3D modela (Mint)
 models/  spline/              uvezeni GLB modeli (Git LFS)
 docs/reports/                 izvještaji po milestoneima

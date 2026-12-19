@@ -5,6 +5,13 @@ extends Node3D
 ## so the object keeps its mass. It releases (and throws) when the grip opens.
 ##
 ## Palm frame: -Z along the fingers, +Y out of the back of the hand.
+##
+## When no Grabbable is in reach but static geometry is, the hand grabs the world
+## instead: it freezes in place and reports a climb (the player body pulls itself
+## toward the frozen hand when the arm moves).
+
+signal climb_started(grabber: HandGrabber)
+signal climb_ended(grabber: HandGrabber)
 
 @export var grab_radius := 0.07
 @export_range(0.0, 1.0) var grip_press := 0.6
@@ -14,13 +21,19 @@ extends Node3D
 ## Hand-object collisions stay disabled after release until they separate,
 ## at most this long (seconds).
 @export var collision_restore_timeout := 0.5
+## Layers that can be climbed by grabbing them.
+@export_flags_3d_physics var climb_mask := Layers.ENVIRONMENT
+## A climb ends when the controller gets this far from the frozen hand (metres).
+@export var climb_break_distance := 0.9
 
 var hand: PhysicsHand
 var held: Grabbable
 var joint: Generic6DOFJoint3D
+var climbing := false
 
 var _grip_down := false
 var _restoring := {}  # Grabbable -> seconds left
+var _climb_anchor := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -41,17 +54,60 @@ func _physics_process(delta: float) -> void:
 	elif _grip_down and grip <= grip_release:
 		_grip_down = false
 		release(true)
+	if climbing and hand.target != null \
+			and hand.global_position.distance_to(hand.target.global_position) > climb_break_distance:
+		release(false)
 	_update_restoring(delta)
 
 
 func try_grab() -> bool:
-	if held != null:
+	if held != null or climbing:
 		return false
 	var best := _find_candidate()
-	if best == null:
-		return false
-	_attach(best)
-	return true
+	if best != null:
+		_attach(best)
+		return true
+	if climb_mask != 0 and _touches_climbable():
+		_start_climb()
+		return true
+	return false
+
+
+## Offset that would bring the controller back to where the climb started.
+func climb_offset() -> Vector3:
+	if not climbing or hand.target == null:
+		return Vector3.ZERO
+	return _climb_anchor - hand.target.global_position
+
+
+func _touches_climbable() -> bool:
+	var sphere := SphereShape3D.new()
+	sphere.radius = grab_radius
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = sphere
+	query.transform = Transform3D(Basis.IDENTITY, global_position)
+	query.collision_mask = climb_mask
+	query.exclude = [hand.get_rid()]
+	return not get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+func _start_climb() -> void:
+	climbing = true
+	_climb_anchor = hand.target.global_position if hand.target != null else hand.global_position
+	hand.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	hand.freeze = true
+	hand.linear_velocity = Vector3.ZERO
+	hand.angular_velocity = Vector3.ZERO
+	hand.haptic(0.4, 0.05)
+	climb_started.emit(self)
+
+
+func _stop_climb() -> void:
+	climbing = false
+	hand.freeze = false
+	hand.linear_velocity = Vector3.ZERO
+	hand.angular_velocity = Vector3.ZERO
+	climb_ended.emit(self)
 
 
 func _find_candidate() -> Grabbable:
@@ -76,6 +132,8 @@ func _find_candidate() -> Grabbable:
 
 
 func release(apply_throw: bool) -> void:
+	if climbing:
+		_stop_climb()
 	if held == null:
 		return
 	var released := held

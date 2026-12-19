@@ -14,6 +14,7 @@ const PREFERRED_REFRESH_RATE := 72.0
 var xr_interface: OpenXRInterface
 var xr_active := false
 var refresh_rate := 72.0
+var settings := ComfortSettings.get_active()
 
 
 func _ready() -> void:
@@ -71,3 +72,4 @@ func _on_session_focussed() -> void:
 
 func _on_session_stopping() -> void:
 	get_tree().paused = true
+

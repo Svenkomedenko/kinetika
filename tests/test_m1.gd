@@ -1,6 +1,6 @@
 extends SceneTree
 ## Headless M1 tests. Run with tools/run_tests.sh, or:
-##   godot --headless --xr-mode off --fixed-fps 72 --path . --script res://tests/test_runner.gd
+##   godot --headless --xr-mode off --fixed-fps 72 --path . --script res://tests/test_m1.gd
 ## Loads the real test room and drives the controller nodes directly (no headset),
 ## checking hand tracking, wall blocking, grabbing, throwing, heavy-object lag,
 ## two-handed load sharing and the hand reset. Exit code = number of failures.
