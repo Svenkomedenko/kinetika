@@ -167,7 +167,7 @@ Svaki milestone završava buildom, testom (simulator ili headset), izvještajem 
 | **M8** | SMG, sačmarica (pumpa, punjenje metak po metak), puška (dvoručni hvat, nestabilan jednoručni) | Sva četiri oružja iz `WeaponDefinition`; nijedno ne traži poseban kod izvan tipa punjenja |
 | **M9** | Lutka za vježbu: aktivni ragdoll, zone pogotka, posrtanje/pad/ustajanje, smrt → ragdoll za bacanje, efekti plastike i prašine, melee šteta | Pogodak u glavu ×3; lutka se ustaje nakon pada; mrtva lutka se može podići i baciti |
 | **M10** | Borbeni robot: AI state machine, NavMesh, zakloni, spori projektili, povlačenje | Robot koristi `cover_*` točke, izbjegavanje projektila je moguće; ≥ 4 robota na 72 fps |
-| **M11** | Teški robot (skidljivi oklop), dron, Arena: valovi, bodovi, kutije streljiva između valova, lokalni high score | moguće je odigrati 10 valova; high score se čuva nakon ponovnog pokretanja |
+| **M11** | Teški robot (skidljivi oklop), dron, Arena: valovi, bodovi, kutije streljiva između valova, lokalni high score | Moguće je odigrati 10 valova; high score se čuva nakon ponovnog pokretanja |
 | **M12** | Spremanje/učitavanje gradnji (JSON, export/import), optimizacija za Quest 3S (OVR Metrics, profiler) | 72 fps u Areni s punim valom i u Sandboxu s 150 predmeta; spremanje/učitavanje bez gubitka jointova |
 
 ---
