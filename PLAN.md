@@ -22,7 +22,7 @@ Ne koriste se nikakvi asseti, nazivi ni kod iz postojećih igara.
 | **Mint MCP** | Spojen (OAuth), **stanje kredita: 0** | Modeli se izrađuju tek kad dodate kredite; prije svake serije dajem procjenu i tražim potvrdu. `cdn.mint.gg` je dopušten u mrežnim postavkama okruženja. |
 | Git | GitHub repozitorij `kinetika`, Git LFS za modele i binarne dodatke | Kontejner je privremen: svaki milestone se pusha. |
 
-**Ciklus rada:** pišem kod → headless testovi (`tools/run_tests.sh`) → build APK-a (`tools/build_apk.sh`) → objava na GitHub Releases → Vi instalirate i testirate na headsetu → opišete osjećaj i probleme (po mogućnosti s logom iz ADB aplikacije) → ugađanje.
+**Ciklus rada:** pišem kod → headless testovi (`tools/run_tests.sh`) → build APK-a (`tools/build_apk.sh`) → APK Vam šaljem kao datoteku u razgovoru → Vi instalirate i testirate na headsetu → opišete osjećaj i probleme (po mogućnosti s logom iz ADB aplikacije) → ugađanje.
 
 ---
 
@@ -165,7 +165,7 @@ Specifikacija je u `SPLINE_TODO.md`. Scene gradim izravno u Splineu; GLB izvoz r
 
 ## 6. Milestonei
 
-Svaki milestone završava headless testovima, buildom APK-a, objavom na GitHub Releases, Vašim testom na headsetu, izvještajem u `docs/reports/Mx.md` i git commitom.
+Svaki milestone završava headless testovima, buildom APK-a, dostavom APK-a u razgovoru, Vašim testom na headsetu, izvještajem u `docs/reports/Mx.md` i git commitom.
 
 | # | Opseg | Kriterij prihvaćanja |
 |---|---|---|
@@ -187,7 +187,7 @@ Svaki milestone završava headless testovima, buildom APK-a, objavom na GitHub R
 ## 7. Postupak nakon svakog milestonea
 
 1. Headless testovi (`tools/run_tests.sh`) i build (`tools/build_apk.sh`), provjera loga i sadržaja APK-a.
-2. Objava APK-a na GitHub Releases.
+2. Dostava APK-a kao datoteke u razgovoru (GitHub Releases ova vrsta sesije ne smije izrađivati).
 3. Vaš test na headsetu: opis ponašanja, FPS s brojača u sceni, po mogućnosti logcat (filter `godot`).
 4. Popravak pogrešaka.
 5. Izvještaj `docs/reports/Mx.md`: što radi, što ne radi, izmjerene performanse, otvorena pitanja.

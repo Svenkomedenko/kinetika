@@ -9,13 +9,13 @@ Plan razvoja nalazi se u [`PLAN.md`](PLAN.md), popis 3D modela u [`data/manifest
 
 ## 1. Instalacija na Quest 3S bez računala
 
-Gotovi APK objavljuje se na stranici **Releases** ovog repozitorija (datoteka `kinetika-quest-*.apk`). Za instalaciju postoje dva načina.
+Gotovi APK (`kinetika-quest-*.apk`) ne sprema se u repozitorij. Dostavlja se kao datoteka uz izvještaj svakog milestonea, u razgovoru u aplikaciji Claude, odakle se preuzima izravno na mobitel. Može se izgraditi i skriptom (poglavlje 3). Za instalaciju postoje dva načina.
 
 ### A. Android mobitel i USB-C kabel (preporučeno)
 
 1. **Developer Mode:** na [developers.meta.com](https://developers.meta.com) prijavite se Meta računom i izradite organizaciju. Zatim u mobilnoj aplikaciji **Meta Horizon** odaberite Devices → Quest 3S → Headset settings → **Developer Mode** i uključite ga. Nakon toga ponovno pokrenite headset.
 2. Na mobitel instalirajte aplikaciju za ADB preko USB-a, primjerice **Bugjaeger** (Google Play).
-3. Preuzmite APK na mobitel sa stranice Releases.
+3. Preuzmite APK na mobitel (datoteka iz razgovora u aplikaciji Claude).
 4. Spojite mobitel i headset kabelom **USB-C na USB-C** (podatkovni kabel, ne samo za punjenje).
 5. U headsetu potvrdite **Allow USB debugging**.
 6. U aplikaciji za ADB odaberite instalaciju APK-a i zatim datoteku `kinetika-quest-*.apk`.
