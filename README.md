@@ -27,6 +27,9 @@ Gotovi APK (`kinetika-quest-*.apk`) ne sprema se u repozitorij. Dostavlja se kao
 2. U kanal za izdanja **ALPHA** učitajte APK i u popis testera dodajte svoj račun.
 3. Igra se pojavljuje u trgovini na headsetu i instalira kao svaka druga aplikacija.
    Učitavanje APK-a provodi Meta, pa ovaj način može zahtijevati dodatna polja u prijavi (ikone, opis).
+   Kanali trgovine ne primaju debug APK (`kinetika-quest-debug.apk`): potreban je release build potpisan
+   vlastitim ključem (`tools/build_apk.sh release`). Taj ključ treba trajno čuvati, jer se svako ažuriranje
+   mora potpisati istim ključem.
 
 Logovi bez računala: Bugjaeger → *Logcat*, filter `godot`.
 
