@@ -4,7 +4,7 @@ Izvorna VR fizikalna sandbox igra za **Meta Quest 3S** (kompatibilna s Quest 3),
 Osjećaj igre: fizičko tijelo i ruke, predmeti s težinom, oružje s ručnim punjenjem te slobodni sandbox s izbornikom za stvaranje objekata i alatima za gradnju.
 Ne koriste se nikakvi asseti, nazivi ni kod iz postojećih igara.
 
-> Status: plan potvrđen 19. 12. 2026.; **M1 i M2 završeni** u oblaku (headless testovi, APK, slike scene), čekaju test na headsetu (vidi `docs/reports/`). Test na headsetu provodi se skupno kad ga budete koristili. Ništa se ne generira (Mint/Spline krediti) prije potvrde.
+> Status: plan potvrđen 19. 12. 2026.; **M1, M2 i M5 završeni** u oblaku (headless testovi, APK, slike scene), čekaju test na headsetu (vidi `docs/reports/`). Test na headsetu provodi se skupno kad ga budete koristili. Ništa se ne generira (Mint/Spline krediti) prije potvrde.
 >
 > **Odluke 19. 12. 2026.:** sve 3D modele umjesto Meshyja izrađuje **Mint** (Mint MCP konektor); Spline ostaje za okoliš, arhitekturu i sučelje. Budući da nemate računalo, engine je promijenjen s Unityja na **Godot 4.8**: build i testovi rade u cloud kontejneru, bez licence i bez Vašeg računala.
 
@@ -69,7 +69,7 @@ docs/reports/    izvještaji po milestoneima
 
 ### 3.2 Ovisnosti modula
 
-`core` ← `physics` ← `interaction` ← `player`. `weapons`, `tools` i `enemies` ovise o `core`, `physics` i `interaction`. `spawn` ovisi samo o `core`; `ui` o `core` i `spawn`; `modes` o `core`, `spawn`, `enemies` i `levels`; `save` o `core` i `spawn`.
+`core` ← `physics` ← `interaction` ← `player`. `weapons`, `tools` i `enemies` ovise o `core`, `physics` i `interaction`. `spawn` ovisi o `core` i `interaction`; `ui` o `core`, `interaction`, `player` i `spawn`; `modes` o `core`, `spawn`, `enemies` i `levels`; `save` o `core` i `spawn`.
 Niži moduli ne referenciraju više; komunikacija prema višima ide preko signala i autoloada `Kinetika`. Pravilo se provjerava pregledom koda, jer GDScript nema asmdef.
 
 ### 3.3 Ključni sustavi
@@ -77,7 +77,7 @@ Niži moduli ne referenciraju više; komunikacija prema višima ide preko signal
 - **Fizičke ruke (M1, gotovo):** svaka ruka je RigidBody3D (1 kg, bez gravitacije, CCD) koji stabilni PD regulator vodi prema pozi kontrolera (grip pose). Sila je ograničena na 450 N, a moment na 30 N·m, pa ruka ne prolazi kroz zidove, a teški predmeti zaostaju. Uključena je kompenzacija gravitacije za nošeni dio mase. Ako ruka zaostane više od 0,6 m dulje od 0,5 s, vraća se na kontroler.
 - **Hvatanje (M1, gotovo):** `Grabbable` + `GrabPoint`. Pri hvatu nastaje zaključani Generic6DOFJoint3D ruka–predmet; masa predmeta se ne skriva, pa je za teške predmete (oznaka `two_handed`) potrebna druga ruka, a teret se dijeli. Držani predmet prelazi na sloj `held` (ne gura tijelo igrača). Sudari ruka–predmet isključeni su dok se ne razdvoje. Bacanje koristi prosjek brzine iz zadnjih 6 fizikalnih koraka. Haptika postoji na dodir, hvat i udar.
 - **Fizičko tijelo (M2, gotovo):** lokomocijska kugla (r = 0,2 m, 15 kg, motor s ograničenim momentom) + kapsula trupa (55 kg, bez rotacije). „Koljeno" čine dvije stabilne PD opruge (vodoravna drži trup iznad kugle, okomita s duljinom prema stvarnoj visini glave i tipki za čučanj); Generic6DOFJoint3D sa slobodnom osi u Joltu se pokazao nepouzdanim. Pomoć pri stepenicama do 0,32 m, zadržavanje položaja na kosini, tijelo vodi XROrigin (pogled se zaustavlja na zidu). Glatka lokomocija lijevom palicom, skokovit/gladak okret desnom, skok, čučanj, penjanje (ruka uhvaćena za statičku geometriju se zamrzava, a tijelo se vuče prema njoj). Vinjeta i ploča postavki udobnosti (spremaju se u `user://settings.json`).
-- **Spawn izbornik:** izbornik na zapešću (lijeva ruka, okrenuti dlan), kategorije: rekviziti, građevni blokovi, oružje, neprijatelji, vozila, alati. Pregled (hologram) prije stvaranja, poništavanje (undo stog) i „očisti sve". Sadržaj se puni isključivo iz `SpawnCatalog` resursa.
+- **Spawn izbornik (M5, gotovo):** ploča lebdi iznad lijeve ruke i okrenuta je prema glavi (tipka izbornika na lijevom kontroleru), a gumbi se pritišću vrhom desne ruke. Kategorije: rekviziti, građevni blokovi, oružje, neprijatelji, vozila, alati; 3 × 3 predmeta po stranici s 3D sličicama, nedostupni su sivi s oznakom milestonea. Hologram ispred desne ruke (tirkizni/crveni prema provjeri preklapanja), okidač stvara, klik palice odustaje. Poništavanje zadnjih 50 radnji, „očisti sve" s potvrdom (i ono se može poništiti), najviše 150 stvorenih predmeta. Sadržaj se puni isključivo iz `SpawnCatalog` (`data/manifest.json` + `data/blocks.json`); kad GLB model postoji, zamjenjuje privremeni oblik.
 - **Tool gun:** modovi weld (zaključani Generic6DOFJoint3D), rope (Generic6DOFJoint3D s linearnim limitom + mesh užeta), hinge (HingeJoint3D), thruster, balloon, resize, freeze, remove. Hologram aktivnog moda iznad zaslona alata.
 - **Physics gun:** zraka, hvat na daljinu (PD sila prema točki na zraci), rotacija, guranje/povlačenje po zraci, zamrzavanje.
 - **Oružje:** `Firearm` stanje (spremnik, metak u ležištu, zatvarač), `MagazineWell` snap zona s tolerancijom (≤3 cm, ≤20°), zatvarač/pumpa kao SliderJoint3D s limitima, hitscan raycast + kratki tracer, trzaj kao impuls na ruku (jednoručni hvat puške nestabilan), plamen na cijevi, izbačene čahure (pool), prostorni zvuk, brojač metaka na oružju.

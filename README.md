@@ -44,6 +44,11 @@ Logovi bez računala: Bugjaeger → *Logcat*, filter `godot`.
 | Dvoručni hvat | obje ruke na istom predmetu; teret se dijeli |
 | Penjanje | grip na zidu, rubu ili podu (bez predmeta u blizini) i povlačenje ruke prema dolje; ruke se izmjenjuju |
 | Postavke udobnosti | ploča „UDOBNOST" desno od početnog mjesta: dodirnite gumb rukom |
+| Izbornik za stvaranje | tipka **izbornik** (≡) na lijevom kontroleru otvara i zatvara ploču iznad lijeve ruke |
+| Odabir u izborniku | dodirnite gumb vrhom desne ruke (kartice, predmet, `<` `>`, Poništi, Očisti sve, Zatvori) |
+| Stvaranje predmeta | nakon odabira ispred desne ruke lebdi hologram: tirkizni znači slobodno mjesto, crveni zauzeto; **okidač** desne ruke stvara predmet (može više puta) |
+| Odustajanje od holograma | klik desne palice |
+| Poništi / Očisti sve | gumbi u izborniku; Poništi vraća do 50 zadnjih radnji, Očisti sve traži drugi pritisak unutar 2 s i također se može poništiti |
 
 Fizičke ruke ne prolaze kroz zidove ni stol. Ako ruka zapne više od 0,6 m od kontrolera dulje od pola sekunde, vraća se na kontroler. Tijelo je fizičko: ako stvarno zakoračite u zid, pogled se zaustavlja na zidu. Pri umjetnom kretanju i okretanju rubovi slike tamne (vinjeta, podesiva na ploči).
 
@@ -61,11 +66,11 @@ Build radi na Linuxu bez grafičkog sučelja, pa se može izvoditi u cloud okru�
 ```bash
 export GODOT=/putanja/Godot_v4.8-stable_linux.x86_64
 export ANDROID_HOME=/putanja/android-sdk
-tools/run_tests.sh             # headless testovi (ruke, hvatanje, tijelo, kretanje, penjanje)
+tools/run_tests.sh             # headless testovi (ruke, hvatanje, tijelo, kretanje, penjanje, izbornik)
 tools/build_apk.sh debug       # build/kinetika-quest-debug.apk
 # Slike scene bez headseta (programski Vulkan renderer, paket mesa-vulkan-drivers):
 xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT" --xr-mode off --rendering-driver vulkan \
-  --resolution 1600x900 --path . --script res://tools/capture_screenshots.gd -- docs/images m2
+  --resolution 1600x900 --path . --script res://tools/capture_screenshots.gd -- docs/images m5
 ```
 
 Za release build postavite `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` i `_PASSWORD` i pokrenite `tools/build_apk.sh release`. Ključevi i lozinke nikad se ne commitaju (`*.keystore` i `.env` su u `.gitignore`).
@@ -85,13 +90,17 @@ scripts/
   interaction/ physics_hand.gd, hand_grabber.gd, grabbable.gd, grab_point.gd
   player/      player_rig.gd (XROrigin, kamera, kontroleri, ulaz, okret), player_body.gd (fizičko tijelo),
                comfort_vignette.gd
-  ui/          comfort_panel.gd (privremena ploča postavki udobnosti)
+  spawn/       spawnable_definition.gd, spawn_catalog.gd (katalog iz data/*.json), spawn_factory.gd
+               (tijelo, kolajder i model ili privremeni oblik), spawn_service.gd (stvaranje, poništavanje,
+               očisti sve, najviše 150 predmeta), spawn_preview.gd (hologram)
+  ui/          comfort_panel.gd (privremena ploča postavki udobnosti), wrist_menu.gd (izbornik na zapešću)
   levels/      test_room.gd (testna soba: stol, stepenice, rampa, izbočina za penjanje)
 scenes/main.tscn              glavna scena
-tests/test_m1.gd, test_m2.gd  headless testovi
+tests/test_m1.gd, test_m2.gd, test_m5.gd  headless testovi
 tools/                        run_tests.sh, build_apk.sh, capture_screenshots.gd (slike bez headseta)
 docs/images/                  slike scene po milestoneima
 data/manifest.json            popis svih 3D modela (Mint)
+data/blocks.json              građevni blokovi izbornika (dimenzije, masa, oblik; modeli iz Splinea)
 models/  spline/              uvezeni GLB modeli (Git LFS)
 docs/reports/                 izvještaji po milestoneima
 ```

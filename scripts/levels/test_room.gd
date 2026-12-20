@@ -1,8 +1,9 @@
 extends Node3D
 ## Test room: floor, walls, a table, a 1 kg cube and a 25 kg block (M1); stairs,
-## a 30 degree ramp, a 1.5 m climbing ledge and the comfort panel (M2); plus a
-## performance readout. All geometry is placeholder (TODO) until the Spline hub
-## scene and the Mint props arrive (M3, M4).
+## a 30 degree ramp, a 1.5 m climbing ledge and the comfort panel (M2); the spawn
+## service, hologram preview and wrist spawn menu (M5); plus a performance readout.
+## All geometry is placeholder (TODO) until the Spline hub scene and the Mint props
+## arrive (M3, M4).
 
 const ROOM_HALF := 5.0
 const ROOM_HEIGHT := 3.0
@@ -12,6 +13,9 @@ var rig: PlayerRig
 var cube: Grabbable
 var block: Grabbable
 var comfort_panel: ComfortPanel
+var spawn_service: SpawnService
+var spawn_preview: SpawnPreview
+var wrist_menu: WristMenu
 var _stats: Label3D
 var _stats_timer := 0.0
 var _spawns := {}  # Grabbable -> Transform3D
@@ -28,6 +32,7 @@ func _ready() -> void:
 	rig = PlayerRig.new()
 	rig.name = "PlayerRig"
 	add_child(rig)
+	_build_spawning()
 
 
 func _physics_process(_delta: float) -> void:
@@ -44,8 +49,26 @@ func _process(delta: float) -> void:
 	if _stats_timer > 0.0 or _stats == null:
 		return
 	_stats_timer = 0.5
-	_stats.text = "KINETIKA M2\n%d FPS  |  fizika %d Hz\nkocka 1 kg  |  blok 25 kg" % [
-		Engine.get_frames_per_second(), Engine.physics_ticks_per_second]
+	_stats.text = "KINETIKA M5\n%d FPS  |  fizika %d Hz\nstvoreno %d/%d" % [
+		Engine.get_frames_per_second(), Engine.physics_ticks_per_second,
+		spawn_service.count(), SpawnService.MAX_OBJECTS]
+
+
+## Spawn menu on the left wrist, hologram in front of the right hand.
+func _build_spawning() -> void:
+	spawn_service = SpawnService.new()
+	spawn_service.name = "Spawned"
+	add_child(spawn_service)
+	spawn_preview = SpawnPreview.new()
+	spawn_preview.name = "SpawnPreview"
+	spawn_preview.setup(spawn_service, rig.right_controller, rig.right_hand)
+	add_child(spawn_preview)
+	wrist_menu = WristMenu.new()
+	wrist_menu.name = "WristMenu"
+	wrist_menu.setup(rig, spawn_service, spawn_preview)
+	add_child(wrist_menu)
+	spawn_preview.spawned.connect(func(_body: Grabbable) -> void: wrist_menu._refresh_labels())
+	spawn_preview.cancelled.connect(wrist_menu._refresh_labels)
 
 
 func _build_lighting() -> void:

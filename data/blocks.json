@@ -1,0 +1,187 @@
+{
+  "catalog_version": 1,
+  "notes": "Building blocks for the spawn menu (Spline blocks.glb, see SPLINE_TODO.md section 7). Until the GLB exists each block is a procedural placeholder of the given shape. size_m = [x, y, z]; origin at the centre of the bottom face.",
+  "blocks": [
+    {
+      "id": "grab_block_cube_1m_01",
+      "name_hr": "Kocka 1 m",
+      "size_m": [
+        1,
+        1,
+        1
+      ],
+      "mass_kg": 40,
+      "shape": "box"
+    },
+    {
+      "id": "grab_block_cube_0_5m_01",
+      "name_hr": "Kocka 0,5 m",
+      "size_m": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "mass_kg": 8,
+      "shape": "box"
+    },
+    {
+      "id": "grab_block_plate_2x2_01",
+      "name_hr": "Ploča 2 × 2",
+      "size_m": [
+        2,
+        0.1,
+        2
+      ],
+      "mass_kg": 20,
+      "shape": "box"
+    },
+    {
+      "id": "grab_block_plate_1x4_01",
+      "name_hr": "Ploča 1 × 4",
+      "size_m": [
+        1,
+        0.1,
+        4
+      ],
+      "mass_kg": 20,
+      "shape": "box"
+    },
+    {
+      "id": "grab_block_wall_2x2_01",
+      "name_hr": "Zid 2 × 2",
+      "size_m": [
+        2,
+        2,
+        0.2
+      ],
+      "mass_kg": 40,
+      "shape": "box"
+    },
+    {
+      "id": "grab_block_wall_window_01",
+      "name_hr": "Zid s prozorom",
+      "size_m": [
+        2,
+        2,
+        0.2
+      ],
+      "mass_kg": 32,
+      "shape": "window_wall",
+      "opening_m": [
+        1,
+        0.8
+      ]
+    },
+    {
+      "id": "grab_block_ramp_2x1_01",
+      "name_hr": "Rampa",
+      "size_m": [
+        1,
+        1,
+        2
+      ],
+      "mass_kg": 25,
+      "shape": "wedge"
+    },
+    {
+      "id": "grab_block_pillar_2m_01",
+      "name_hr": "Stup 2 m",
+      "size_m": [
+        0.3,
+        2,
+        0.3
+      ],
+      "mass_kg": 12,
+      "shape": "box"
+    },
+    {
+      "id": "grab_block_beam_3m_01",
+      "name_hr": "Greda 3 m",
+      "size_m": [
+        0.2,
+        0.2,
+        3
+      ],
+      "mass_kg": 15,
+      "shape": "box"
+    },
+    {
+      "id": "grab_block_stairs_01",
+      "name_hr": "Stepenice",
+      "size_m": [
+        1,
+        1,
+        1.5
+      ],
+      "mass_kg": 30,
+      "shape": "stairs",
+      "steps": 4
+    },
+    {
+      "id": "grab_block_arch_01",
+      "name_hr": "Luk",
+      "size_m": [
+        2,
+        1.5,
+        0.4
+      ],
+      "mass_kg": 35,
+      "shape": "arch"
+    },
+    {
+      "id": "grab_block_quarter_pipe_01",
+      "name_hr": "Četvrt cijevi",
+      "size_m": [
+        2,
+        1,
+        1
+      ],
+      "mass_kg": 30,
+      "shape": "quarter_pipe"
+    },
+    {
+      "id": "grab_block_platform_4x4_01",
+      "name_hr": "Platforma 4 × 4",
+      "size_m": [
+        4,
+        0.2,
+        4
+      ],
+      "mass_kg": 80,
+      "shape": "box"
+    },
+    {
+      "id": "grab_block_cylinder_01",
+      "name_hr": "Valjak",
+      "size_m": [
+        0.6,
+        1,
+        0.6
+      ],
+      "mass_kg": 15,
+      "shape": "cylinder"
+    },
+    {
+      "id": "grab_block_sphere_01",
+      "name_hr": "Kugla",
+      "size_m": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "mass_kg": 10,
+      "shape": "sphere"
+    },
+    {
+      "id": "grab_block_wedge_small_01",
+      "name_hr": "Mali klin",
+      "size_m": [
+        0.5,
+        0.5,
+        1
+      ],
+      "mass_kg": 5,
+      "shape": "wedge"
+    }
+  ]
+}

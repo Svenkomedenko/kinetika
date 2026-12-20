@@ -248,7 +248,8 @@
         ]
       },
       "spawn_menu": "props",
-      "batch": "B1_M3_props"
+      "batch": "B1_M3_props",
+      "name_hr": "Mali metalni sanduk"
     },
     {
       "id": "prop_crate_cargo_large",
@@ -272,7 +273,8 @@
         "two_handed": true
       },
       "spawn_menu": "props",
-      "batch": "B1_M3_props"
+      "batch": "B1_M3_props",
+      "name_hr": "Veliki teretni sanduk"
     },
     {
       "id": "prop_crate_wood_supply",
@@ -295,7 +297,8 @@
         "mode": "surface"
       },
       "spawn_menu": "props",
-      "batch": "B1_M3_props"
+      "batch": "B1_M3_props",
+      "name_hr": "Drveni sanduk"
     },
     {
       "id": "prop_barrel_steel",
@@ -319,7 +322,8 @@
         "two_handed": true
       },
       "spawn_menu": "props",
-      "batch": "B1_M3_props"
+      "batch": "B1_M3_props",
+      "name_hr": "Čelična bačva"
     },
     {
       "id": "prop_barrel_coolant",
@@ -345,7 +349,8 @@
         ]
       },
       "spawn_menu": "props",
-      "batch": "B1_M3_props"
+      "batch": "B1_M3_props",
+      "name_hr": "Plastična bačva"
     },
     {
       "id": "prop_plank_wood",
@@ -368,7 +373,8 @@
         "mode": "surface"
       },
       "spawn_menu": "props",
-      "batch": "B1_M3_props"
+      "batch": "B1_M3_props",
+      "name_hr": "Daska"
     },
     {
       "id": "prop_panel_metal",
@@ -391,7 +397,8 @@
         "mode": "surface"
       },
       "spawn_menu": "props",
-      "batch": "B1_M3_props"
+      "batch": "B1_M3_props",
+      "name_hr": "Metalna ploča"
     },
     {
       "id": "prop_tyre",
@@ -414,7 +421,8 @@
         "mode": "surface"
       },
       "spawn_menu": "props",
-      "batch": "B1_M3_props"
+      "batch": "B1_M3_props",
+      "name_hr": "Guma"
     },
     {
       "id": "prop_wheel",
@@ -438,7 +446,8 @@
       },
       "spawn_menu": "vehicles",
       "notes": "Also used as the wheel of veh_buggy_frame (attached with a hinge joint or WheelCollider).",
-      "batch": "B1_M3_props"
+      "batch": "B1_M3_props",
+      "name_hr": "Kotač"
     },
     {
       "id": "prop_ladder",
@@ -462,7 +471,8 @@
         "climbable": true
       },
       "spawn_menu": "props",
-      "batch": "B1_M3_props"
+      "batch": "B1_M3_props",
+      "name_hr": "Ljestve"
     },
     {
       "id": "prop_cone",
@@ -485,7 +495,8 @@
         "mode": "surface"
       },
       "spawn_menu": "props",
-      "batch": "B1_M3_props"
+      "batch": "B1_M3_props",
+      "name_hr": "Prometni stožac"
     },
     {
       "id": "prop_ball",
@@ -508,7 +519,8 @@
         "mode": "surface"
       },
       "spawn_menu": "props",
-      "batch": "B1_M3_props"
+      "batch": "B1_M3_props",
+      "name_hr": "Lopta"
     },
     {
       "id": "prop_hammer",
@@ -537,7 +549,8 @@
       },
       "melee": true,
       "spawn_menu": "props",
-      "batch": "B1_M3_props"
+      "batch": "B1_M3_props",
+      "name_hr": "Čekić"
     },
     {
       "id": "prop_wrench",
@@ -564,7 +577,8 @@
       },
       "melee": true,
       "spawn_menu": "props",
-      "batch": "B1_M3_props"
+      "batch": "B1_M3_props",
+      "name_hr": "Ključ"
     },
     {
       "id": "prop_girder_long",
@@ -588,7 +602,8 @@
         "two_handed": true
       },
       "spawn_menu": "props",
-      "batch": "B1_M3_props"
+      "batch": "B1_M3_props",
+      "name_hr": "Dugi nosač"
     },
     {
       "id": "prop_girder_truss",
@@ -612,7 +627,8 @@
         "climbable": true
       },
       "spawn_menu": "props",
-      "batch": "B1_M3_props"
+      "batch": "B1_M3_props",
+      "name_hr": "Rešetkasti nosač"
     },
     {
       "id": "prop_pipe",
@@ -635,7 +651,8 @@
         "mode": "surface"
       },
       "spawn_menu": "props",
-      "batch": "B1_M3_props"
+      "batch": "B1_M3_props",
+      "name_hr": "Cijev"
     },
     {
       "id": "prop_concrete_block",
@@ -658,7 +675,8 @@
         "mode": "surface"
       },
       "spawn_menu": "props",
-      "batch": "B1_M3_props"
+      "batch": "B1_M3_props",
+      "name_hr": "Betonski blok"
     },
     {
       "id": "prop_toolbox",
@@ -684,7 +702,8 @@
         ]
       },
       "spawn_menu": "props",
-      "batch": "B1_M3_props"
+      "batch": "B1_M3_props",
+      "name_hr": "Kutija za alat"
     },
     {
       "id": "prop_jerrycan",
@@ -710,7 +729,8 @@
         ]
       },
       "spawn_menu": "props",
-      "batch": "B1_M3_props"
+      "batch": "B1_M3_props",
+      "name_hr": "Kanistar"
     },
     {
       "id": "prop_pallet",
@@ -734,7 +754,8 @@
         "two_handed": true
       },
       "spawn_menu": "props",
-      "batch": "B1_M3_props"
+      "batch": "B1_M3_props",
+      "name_hr": "Paleta"
     },
     {
       "id": "prop_bucket",
@@ -760,7 +781,8 @@
         ]
       },
       "spawn_menu": "props",
-      "batch": "B1_M3_props"
+      "batch": "B1_M3_props",
+      "name_hr": "Kanta"
     },
     {
       "id": "prop_work_light",
@@ -784,7 +806,8 @@
       },
       "spawn_menu": "props",
       "notes": "Emissive only; no real-time light (performance budget).",
-      "batch": "B1_M3_props"
+      "batch": "B1_M3_props",
+      "name_hr": "Radno svjetlo"
     },
     {
       "id": "prop_ammo_crate",
@@ -812,7 +835,8 @@
       },
       "spawn_menu": "weapons",
       "notes": "Arena: refills magazines between waves.",
-      "batch": "B6_M11_armour_drone"
+      "batch": "B6_M11_armour_drone",
+      "name_hr": "Kutija streljiva"
     },
     {
       "id": "veh_buggy_frame",
@@ -840,7 +864,8 @@
       },
       "spawn_menu": "vehicles",
       "notes": "Four prop_wheel instances are attached at wheel_FL/FR/RL/RR attachment points.",
-      "batch": "B3_M6_tools_vehicles"
+      "batch": "B3_M6_tools_vehicles",
+      "name_hr": "Buggy"
     },
     {
       "id": "veh_hand_cart",
@@ -866,7 +891,8 @@
         ]
       },
       "spawn_menu": "vehicles",
-      "batch": "B3_M6_tools_vehicles"
+      "batch": "B3_M6_tools_vehicles",
+      "name_hr": "Ručna kolica"
     },
     {
       "id": "wpn_pistol_frame",
@@ -1349,7 +1375,8 @@
       },
       "spawn_menu": "tools",
       "notes": "The mode hologram (Spline ui_ asset) is shown above the display.",
-      "batch": "B3_M6_tools_vehicles"
+      "batch": "B3_M6_tools_vehicles",
+      "name_hr": "Tool gun"
     },
     {
       "id": "tool_physgun_body",
@@ -1377,7 +1404,8 @@
         "two_handed": true
       },
       "spawn_menu": "tools",
-      "batch": "B3_M6_tools_vehicles"
+      "batch": "B3_M6_tools_vehicles",
+      "name_hr": "Physics gun"
     },
     {
       "id": "tool_physgun_prong",
@@ -1491,7 +1519,8 @@
       "procedural_animation": [
         "get_up (ragdoll -> stand: joint springs ramped toward the idle pose; the catalog has no get-up clip)",
         "aim (Animation Rigging aim constraint over idle/walk)"
-      ]
+      ],
+      "name_hr": "Lutka za vježbu"
     },
     {
       "id": "enemy_combat_robot",
@@ -1571,7 +1600,8 @@
       "procedural_animation": [
         "get_up (ragdoll -> stand: joint springs ramped toward the idle pose; the catalog has no get-up clip)",
         "aim (Animation Rigging aim constraint over idle/walk)"
-      ]
+      ],
+      "name_hr": "Borbeni robot"
     },
     {
       "id": "enemy_heavy_robot",
@@ -1636,7 +1666,8 @@
       "procedural_animation": [
         "get_up (ragdoll -> stand: joint springs ramped toward the idle pose; the catalog has no get-up clip)",
         "aim (Animation Rigging aim constraint over idle/walk)"
-      ]
+      ],
+      "name_hr": "Teški robot"
     },
     {
       "id": "enemy_heavy_armor_chest",
@@ -1742,7 +1773,8 @@
         "smoke"
       ],
       "notes": "Not rigged. Flies with forces; on death becomes a plain falling rigidbody.",
-      "batch": "B6_M11_armour_drone"
+      "batch": "B6_M11_armour_drone",
+      "name_hr": "Dron"
     },
     {
       "id": "enemy_drone_rotor",
